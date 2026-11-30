@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { PrefsService } from '../core/prefs.service';
@@ -19,11 +31,13 @@ export const LIENS = [
   { path: '/profil', cle: 'nav.profil', icone: 'profil' },
 ];
 
+type Largeur = 'mobile' | 'tablette' | 'bureau';
+
 @Component({
   selector: 'app-sidebar',
   imports: [RouterLink, RouterLinkActive, Icon, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.open]': 'open()' },
+  host: { '[class.open]': 'open()', '[class.rail]': 'rail()' },
   template: `
     <div class="voile" (click)="fermer.emit()" aria-hidden="true"></div>
     <aside class="panneau" [attr.aria-label]="prefs.t('nav.espace')">
@@ -46,27 +60,45 @@ export const LIENS = [
         </button>
       </div>
 
-      <nav [attr.aria-label]="prefs.t('nav.principal')">
-        <ul>
-          @for (l of liens; track l.path) {
-            <li>
-              <a
-                [routerLink]="l.path"
-                routerLinkActive="actif"
-                #rla="routerLinkActive"
-                [attr.aria-current]="rla.isActive ? 'page' : null"
-                [attr.title]="prefs.t(l.cle)"
-                (click)="fermer.emit()"
-              >
-                <app-icon [name]="l.icone" tone="mono" />
-                <span class="txt">{{ prefs.t(l.cle) }}</span>
-              </a>
-            </li>
-          }
-        </ul>
+      <nav id="nav-principale" [attr.aria-label]="prefs.t('nav.principal')">
+        <div class="pistes" #pistes>
+          <!-- Un seul repère doré qui glisse d’un lien à l’autre au lieu de sauter. -->
+          <span class="indicateur" #indicateur aria-hidden="true"></span>
+          <ul>
+            @for (l of liens; track l.path; let i = $index) {
+              <li>
+                <a
+                  [routerLink]="l.path"
+                  routerLinkActive="actif"
+                  #rla="routerLinkActive"
+                  (isActiveChange)="$event && actif.set(i)"
+                  [attr.aria-current]="rla.isActive ? 'page' : null"
+                  [attr.title]="rail() ? prefs.t(l.cle) : null"
+                  (click)="fermer.emit()"
+                >
+                  <app-icon [name]="l.icone" tone="mono" />
+                  <span class="txt">{{ prefs.t(l.cle) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
       </nav>
 
       <div class="bas">
+        <button
+          type="button"
+          class="action bascule"
+          [class.inverse]="rail() !== (prefs.langue() === 'ar')"
+          (click)="prefs.basculerMenu()"
+          aria-controls="nav-principale"
+          [attr.aria-expanded]="!rail()"
+          [attr.title]="rail() ? prefs.t('nav.agrandir') : null"
+        >
+          <app-icon name="panneau" /><span class="txt">{{
+            prefs.t(rail() ? 'nav.agrandir' : 'nav.reduire')
+          }}</span>
+        </button>
         <div class="moi">
           <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
           <span class="txt">
@@ -76,9 +108,9 @@ export const LIENS = [
         </div>
         <button
           type="button"
-          class="sortir"
+          class="action"
           (click)="auth.logout()"
-          [attr.title]="prefs.t('nav.deconnexion')"
+          [attr.title]="rail() ? prefs.t('nav.deconnexion') : null"
         >
           <app-icon name="sortie" /><span class="txt">{{ prefs.t('nav.deconnexion') }}</span>
         </button>
@@ -86,6 +118,8 @@ export const LIENS = [
     </aside>
   `,
   styles: `
+    /* Les marges sont calculées pour que chaque icône garde exactement la même position
+       entre le menu large (256 px) et la barre d’icônes (84 px) : seule la largeur bouge. */
     :host {
       display: contents;
     }
@@ -102,25 +136,37 @@ export const LIENS = [
       padding: 22px 14px 18px;
       background: var(--nav-bg);
       color: var(--nav-fg);
-      background-image: radial-gradient(
-        120% 60% at 0% 100%,
-        rgba(124, 139, 79, 0.22),
-        transparent 60%
-      );
+      overflow: hidden;
+      transition: width var(--dur-2) var(--ease-out);
+    }
+    :host(.rail) .panneau {
+      width: var(--rail-w);
+    }
+    .txt {
+      white-space: nowrap;
+      transition: opacity var(--dur-1) ease;
+    }
+    :host(.rail) .txt,
+    :host(.rail) .haut ::ng-deep .nom {
+      opacity: 0;
+    }
+    .haut ::ng-deep .nom {
+      transition: opacity var(--dur-1) ease;
     }
     .haut {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 8px;
+      padding: 0 10px;
       min-height: 44px;
+      overflow: hidden;
     }
     .logo-lien {
       text-decoration: none;
-      border-radius: 10px;
+      border-radius: var(--r-md);
     }
     .logo-lien:focus-visible {
-      box-shadow: 0 0 0 3px var(--or-clair);
+      box-shadow: 0 0 0 3px var(--nav-focus);
     }
     .fermer {
       display: none;
@@ -128,10 +174,30 @@ export const LIENS = [
     nav {
       flex: 1;
       overflow-y: auto;
+      overflow-x: hidden;
       margin: 0 -4px;
       padding: 0 4px;
     }
+    .pistes {
+      position: relative;
+    }
+    .indicateur {
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: 46px;
+      border-radius: var(--r-md);
+      background: var(--nav-active-bg);
+      opacity: 0;
+      transition:
+        transform var(--dur-2) var(--ease-out),
+        height var(--dur-2) var(--ease-out);
+    }
+    .pistes.pret .indicateur {
+      opacity: 1;
+    }
     ul {
+      position: relative;
       list-style: none;
       margin: 0;
       padding: 0;
@@ -144,18 +210,20 @@ export const LIENS = [
       align-items: center;
       gap: 12px;
       min-height: 46px;
-      padding: 0 14px;
-      border-radius: 12px;
+      padding: 0 17px;
+      border-radius: var(--r-md);
       color: var(--nav-fg);
       text-decoration: none;
       font-weight: 500;
+      overflow: hidden;
       transition:
-        background-color var(--dur-fast) ease,
-        color var(--dur-fast) ease;
+        background-color var(--dur-1) ease,
+        color var(--dur-2) ease;
     }
     nav a app-icon {
       width: 22px;
       height: 22px;
+      flex: none;
       opacity: 0.9;
     }
     nav a:hover {
@@ -163,12 +231,15 @@ export const LIENS = [
       color: var(--nav-fg-strong);
     }
     nav a:focus-visible {
-      box-shadow: 0 0 0 3px var(--or-clair);
+      box-shadow: 0 0 0 3px var(--nav-focus);
     }
     nav a.actif {
       background: var(--nav-active-bg);
       color: var(--nav-active-fg);
       font-weight: 700;
+    }
+    .pistes.pret a.actif {
+      background: transparent;
     }
     nav a.actif app-icon {
       opacity: 1;
@@ -176,8 +247,8 @@ export const LIENS = [
     .bas {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      border-top: 1px solid rgba(253, 251, 245, 0.12);
+      gap: 6px;
+      border-top: 1px solid var(--nav-line);
       padding-top: 14px;
     }
     .moi {
@@ -186,6 +257,7 @@ export const LIENS = [
       gap: 12px;
       padding: 4px 8px;
       min-width: 0;
+      overflow: hidden;
     }
     .avatar {
       width: 40px;
@@ -197,7 +269,7 @@ export const LIENS = [
       background: var(--or);
       color: var(--olive-900);
       font-weight: 700;
-      font-size: 0.9375rem;
+      font-size: var(--fs-ui);
     }
     .moi .txt {
       display: flex;
@@ -206,73 +278,56 @@ export const LIENS = [
     }
     .moi strong {
       color: var(--nav-fg-strong);
-      font-size: 0.9375rem;
-      white-space: nowrap;
+      font-size: var(--fs-ui);
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .moi small {
-      color: #b9c0a6;
-      font-size: 0.8125rem;
+      color: var(--nav-fg-muted);
+      font-size: var(--fs-sm);
     }
-    .sortir {
+    .action {
       display: flex;
       align-items: center;
       gap: 12px;
       min-height: 44px;
-      padding: 0 14px;
+      padding: 0 18px;
       border: none;
-      border-radius: 12px;
+      border-radius: var(--r-md);
       background: transparent;
       color: var(--nav-fg);
       cursor: pointer;
       font-weight: 500;
       text-align: start;
+      overflow: hidden;
+      transition:
+        background-color var(--dur-1) ease,
+        color var(--dur-1) ease;
     }
-    .sortir app-icon {
+    .action app-icon {
       width: 20px;
       height: 20px;
+      flex: none;
+      transition: transform var(--dur-2) var(--ease-out);
     }
-    .sortir:hover {
+    .bascule.inverse app-icon {
+      transform: scaleX(-1);
+    }
+    .action:hover {
       background: var(--nav-hover);
       color: var(--nav-fg-strong);
     }
-    .sortir:focus-visible {
-      box-shadow: 0 0 0 3px var(--or-clair);
+    .action:focus-visible {
+      box-shadow: 0 0 0 3px var(--nav-focus);
     }
     .voile {
       display: none;
     }
 
-    @media (max-width: 1100px) and (min-width: 721px) {
-      .panneau {
-        width: 84px;
-        padding-inline: 12px;
-        align-items: stretch;
-      }
-      .haut {
-        padding: 0;
-        justify-content: center;
-      }
-      :host ::ng-deep .haut app-logo .nom {
+    /* Tablette : toujours en barre d’icônes, le bouton de réduction n’a pas d’utilité. */
+    @media (max-width: 1100px) {
+      .bascule {
         display: none;
-      }
-      nav a,
-      .sortir {
-        justify-content: center;
-        padding: 0;
-      }
-      .txt {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-      }
-      .moi {
-        justify-content: center;
-        padding: 0;
       }
     }
 
@@ -300,8 +355,8 @@ export const LIENS = [
         width: 44px;
         height: 44px;
         border: none;
-        border-radius: 12px;
-        background: rgba(253, 251, 245, 0.08);
+        border-radius: var(--r-md);
+        background: var(--nav-hover);
         color: var(--nav-fg-strong);
         cursor: pointer;
       }
@@ -314,10 +369,10 @@ export const LIENS = [
         position: fixed;
         inset: 0;
         z-index: 69;
-        background: rgba(23, 28, 14, 0.5);
+        background: var(--overlay);
         opacity: 0;
         pointer-events: none;
-        transition: opacity 200ms ease;
+        transition: opacity var(--dur-2) ease;
       }
       :host(.open) .voile {
         opacity: 1;
@@ -333,8 +388,63 @@ export class Sidebar {
   readonly fermer = output<void>();
   readonly liens = LIENS;
 
+  /** Index du lien actif, mis à jour par routerLinkActive. */
+  readonly actif = signal(-1);
+
+  private readonly largeur = signal<Largeur>(this.largeurActuelle());
+  /** Barre d’icônes : toujours sur tablette, au choix de l’utilisateur sur ordinateur, jamais sur mobile. */
+  readonly rail = computed(
+    () => this.largeur() === 'tablette' || (this.largeur() === 'bureau' && this.prefs.menuReduit()),
+  );
+
+  private readonly pistes = viewChild.required<ElementRef<HTMLElement>>('pistes');
+  private readonly indicateur = viewChild.required<ElementRef<HTMLElement>>('indicateur');
+
   readonly initiales = computed(() => {
     const u = this.auth.user();
     return u ? `${u.prenom[0] ?? ''}${u.nom[0] ?? ''}`.toUpperCase() : 'ZB';
   });
+
+  constructor() {
+    const requetes = [matchMedia('(max-width: 720px)'), matchMedia('(max-width: 1100px)')];
+    const maj = () => this.largeur.set(this.largeurActuelle());
+    requetes.forEach((m) => m.addEventListener('change', maj));
+    inject(DestroyRef).onDestroy(() =>
+      requetes.forEach((m) => m.removeEventListener('change', maj)),
+    );
+
+    // Lecture de la position du lien actif, puis déplacement du repère (sans nouveau rendu Angular).
+    afterRenderEffect({
+      earlyRead: () => {
+        this.actif();
+        this.rail();
+        const lien = this.pistes().nativeElement.querySelector<HTMLElement>('a.actif');
+        return lien ? { y: lien.offsetTop, h: lien.offsetHeight } : null;
+      },
+      write: (position) => {
+        const p = position();
+        const pistes = this.pistes().nativeElement;
+        const repere = this.indicateur().nativeElement;
+        if (!p) {
+          pistes.classList.remove('pret');
+          return;
+        }
+        const premier = !pistes.classList.contains('pret');
+        if (premier) repere.style.transition = 'none';
+        repere.style.transform = `translateY(${p.y}px)`;
+        repere.style.height = `${p.h}px`;
+        if (premier) {
+          void repere.offsetHeight;
+          repere.style.transition = '';
+          pistes.classList.add('pret');
+        }
+      },
+    });
+  }
+
+  private largeurActuelle(): Largeur {
+    if (matchMedia('(max-width: 720px)').matches) return 'mobile';
+    if (matchMedia('(max-width: 1100px)').matches) return 'tablette';
+    return 'bureau';
+  }
 }

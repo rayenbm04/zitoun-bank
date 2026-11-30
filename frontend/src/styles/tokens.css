@@ -8,8 +8,9 @@
   --or-texte: #7a5d0b;
   --or-clair: #e2c35a;
   --creme: #f6f1e4;
+  --calcaire: #f4f0e6;
 
-  --bg: var(--creme);
+  --bg: var(--calcaire);
   --surface: #fdfbf5;
   --surface-2: #f3eedf;
   --surface-sunk: #efe9d8;
@@ -56,12 +57,42 @@
   --nav-hover: rgba(253, 251, 245, 0.08);
   --nav-active-bg: var(--or);
   --nav-active-fg: #2f3a17;
+  --nav-fg-muted: #b9c0a6;
+  --nav-line: rgba(253, 251, 245, 0.12);
+  --nav-focus: var(--or-clair);
+
+  /* Couleurs sémantiques : aucune valeur hexadécimale ne doit apparaître hors de ce fichier. */
+  --on-dark: #fdfbf5;
+  --placeholder: #8b8e78;
+  --selection: #f3e6b5;
+  --overlay: rgba(23, 28, 14, 0.55);
+  --row-hover: color-mix(in srgb, var(--sauge-clair) 45%, transparent);
+  --row-best: color-mix(in srgb, #f3e6b5 55%, var(--surface));
+  --danger-solid: #b3261e;
+  --danger-solid-hover: #96201a;
+  --on-danger: #fff;
+  --input-focus-halo: rgba(124, 139, 79, 0.28);
+  --chip-on-bg: var(--olive-700);
+  --chip-on-bd: var(--olive-700);
+  --chip-on-fg: var(--on-dark);
+  --best-bg: #f3e6b5;
+  --best-fg: #6b5209;
+  /* Surface inversée (notifications) : foncée en mode clair, claire en mode sombre. */
+  --inverse-bg: var(--olive-900);
+  --inverse-fg: var(--creme);
+  --inverse-accent: var(--or-clair);
+  --inverse-danger: #f2b8b1;
+  --inverse-hover: rgba(255, 255, 255, 0.1);
+  /* Huile : réservé aux niveaux d’huile et au flux de la saison, jamais en décoration. */
+  --huile: linear-gradient(90deg, #8a8f2e, var(--or));
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'DM Sans Variable', 'DM Sans', 'Segoe UI', Arial, sans-serif;
   --font-ar: 'Noto Kufi Arabic', 'DM Sans Variable', Tahoma, sans-serif;
+  /* Échelle typographique : xs à 2xl dans l’application, 3xl et 4xl réservés à l’accueil. */
   --fs-xs: 0.75rem;
   --fs-sm: 0.8125rem;
+  --fs-ui: 0.9375rem;
   --fs-base: 1rem;
   --fs-md: 1.125rem;
   --fs-lg: 1.375rem;
@@ -82,23 +113,35 @@
   --sp-16: 64px;
   --sp-20: 80px;
 
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 20px;
-  --r-xl: 28px;
+  /* Trois rayons selon la hiérarchie : petit élément < contrôle < conteneur. */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: var(--r-lg);
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgba(47, 58, 23, 0.06), 0 2px 8px rgba(47, 58, 23, 0.05);
-  --shadow-2: 0 2px 4px rgba(47, 58, 23, 0.06), 0 10px 28px rgba(47, 58, 23, 0.1);
+  /* Les conteneurs posés sur la page n’ont pas d’ombre (une bordure suffit) ;
+     l’ombre est réservée à ce qui flotte : menus, fenêtres, notifications. */
+  --shadow-1: 0 1px 2px rgba(47, 58, 23, 0.06);
+  --shadow-2: 0 2px 4px rgba(47, 58, 23, 0.05), 0 8px 24px rgba(47, 58, 23, 0.08);
   --shadow-3: 0 12px 48px rgba(47, 58, 23, 0.22);
 
   --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--olive-700);
 
+  /* Mouvement : 3 durées. Les sorties sont plus rapides que les entrées. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 120ms;
-  --dur: 200ms;
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 400ms;
+  --dur-fast: var(--dur-1);
+  --dur: var(--dur-2);
+
+  /* Points de rupture (rappel, les variables ne marchent pas dans @media) :
+     1100px tablette, 900px grilles sur une colonne, 720px mobile. */
 
   --sidebar-w: 256px;
+  --rail-w: 84px;
   --topbar-h: 72px;
   --content-max: 1280px;
 
@@ -146,6 +189,24 @@ html.dark {
   --q-ord-fg: #f2b8b1;
 
   --nav-bg: #11150a;
+
+  --placeholder: #8f947c;
+  --row-hover: var(--surface-2);
+  --row-best: #2e2a12;
+  --danger-solid: #c4433a;
+  --danger-solid-hover: #d0564d;
+  --input-focus-halo: rgba(226, 195, 90, 0.25);
+  --chip-on-bg: #4b5824;
+  --chip-on-bd: #6b7a3a;
+  --chip-on-fg: var(--creme);
+  --best-bg: #3a3214;
+  --best-fg: #f0d77f;
+  --inverse-bg: var(--creme);
+  --inverse-fg: var(--olive-900);
+  --inverse-accent: var(--olive-700);
+  --inverse-danger: #b3261e;
+  --inverse-hover: rgba(47, 58, 23, 0.08);
+
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.35);
   --shadow-3: 0 16px 48px rgba(0, 0, 0, 0.5);

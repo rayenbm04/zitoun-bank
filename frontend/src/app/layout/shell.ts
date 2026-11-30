@@ -21,8 +21,14 @@ import { Topbar } from './topbar';
       <app-topbar [titre]="titre()" />
       <main id="contenu" tabindex="-1" class="contenu">
         @if (data.erreurChargement()) {
-          <app-alert tone="danger" title="Impossible de charger vos données" class="erreur-api">
-            Le serveur ne répond pas. Vérifiez que l’API et MySQL sont lancés, puis réessayez.
+          <app-alert
+            tone="danger"
+            title="Impossible de charger vos données"
+            class="erreur-api"
+            animate.enter="zb-tombe-entree"
+          >
+            Vérifiez que l’API et MySQL sont lancés et que la base est à jour (réimporter
+            database/schema.sql après une mise à jour), puis réessayez.
             <button
               slot="action"
               type="button"
@@ -75,7 +81,7 @@ import { Topbar } from './topbar';
       flex: 1;
       width: 100%;
       max-width: var(--content-max);
-      padding: 32px 40px 64px;
+      padding: var(--sp-8) var(--sp-10) var(--sp-16);
       outline: none;
       view-transition-name: contenu;
     }
@@ -84,16 +90,16 @@ import { Topbar } from './topbar';
     }
     .erreur-api {
       display: block;
-      margin-bottom: 24px;
+      margin-bottom: var(--sp-6);
     }
     @media (max-width: 1100px) {
       .contenu {
-        padding: 28px 28px 56px;
+        padding: var(--sp-6) var(--sp-6) var(--sp-12);
       }
     }
     @media (max-width: 720px) {
       .contenu {
-        padding: 20px 16px 104px;
+        padding: var(--sp-5) var(--sp-4) 104px;
       }
       .nav-bas {
         display: grid;
@@ -104,7 +110,7 @@ import { Topbar } from './topbar';
         z-index: 35;
         padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
         background: var(--nav-bg);
-        box-shadow: 0 -6px 24px rgba(23, 28, 14, 0.2);
+        box-shadow: var(--shadow-3);
       }
       .nav-bas a,
       .nav-bas button {
@@ -118,13 +124,21 @@ import { Topbar } from './topbar';
         background: transparent;
         color: var(--nav-fg);
         text-decoration: none;
-        border-radius: 12px;
-        font-size: 0.6875rem;
+        border-radius: var(--r-md);
+        font-size: var(--fs-xs);
         font-weight: 600;
         cursor: pointer;
         padding: 4px 2px;
         text-align: center;
         line-height: 1.15;
+        transition:
+          background-color var(--dur-2) var(--ease-out),
+          color var(--dur-2) ease,
+          transform var(--dur-1) var(--ease-out);
+      }
+      .nav-bas a:active,
+      .nav-bas button:active {
+        transform: scale(0.96);
       }
       .nav-bas app-icon {
         width: 22px;
@@ -132,11 +146,11 @@ import { Topbar } from './topbar';
       }
       .nav-bas a.actif {
         color: var(--or-clair);
-        background: rgba(201, 162, 39, 0.14);
+        background: color-mix(in srgb, var(--or) 14%, transparent);
       }
       .nav-bas a:focus-visible,
       .nav-bas button:focus-visible {
-        box-shadow: 0 0 0 3px var(--or-clair);
+        box-shadow: 0 0 0 3px var(--nav-focus);
       }
     }
   `,

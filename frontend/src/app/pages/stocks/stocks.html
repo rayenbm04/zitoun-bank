@@ -52,7 +52,7 @@
             <span [style.width.%]="pct(data.stockOlivesKg(), capaciteOlives)"></span>
           </div>
           @if (data.stockOlivesKg() > seuilOlives) {
-            <app-alert tone="warn" title="À presser rapidement" style="margin-top: 16px">
+            <app-alert tone="warn" title="À presser rapidement" class="mt-bloc">
               Plus de {{ p.nombre(seuilOlives) }} kg attendent. Une olive pressée dans les 48 heures
               donne une huile de meilleure qualité.
               <a slot="action" routerLink="/production" class="btn btn-outline btn-sm"
@@ -68,7 +68,7 @@
         <app-alert
           tone="warn"
           [title]="'Stock bas : huile ' + qualitesBasses().join(', ').toLowerCase()"
-          style="margin-bottom: 16px"
+          class="mb-bloc"
         >
           Sous le seuil de {{ seuilHuile }} L. Pensez-y avant d’accepter une nouvelle offre.
         </app-alert>
@@ -140,7 +140,7 @@
     }
   }
 
-  <section class="card card-flush" style="margin-top: 24px" aria-labelledby="t-mvt">
+  <section class="card card-flush mt-section" aria-labelledby="t-mvt">
     @if (onglet() !== 'oliviers') {
       <div class="card-head">
         <div>
@@ -190,7 +190,7 @@
           </select>
         </div>
       </div>
-      <div style="padding: 0 24px 20px">
+      <div class="card-body">
         @if (mouvements().length) {
           <div class="table-wrap">
             <table class="table stack">
@@ -244,7 +244,7 @@
           >Gérer le verger<app-icon name="chevron-fin"
         /></a>
       </div>
-      <div style="padding: 0 24px 20px">
+      <div class="card-body">
         <table class="table stack">
           <thead>
             <tr>

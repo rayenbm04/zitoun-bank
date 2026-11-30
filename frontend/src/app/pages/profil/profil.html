@@ -5,7 +5,7 @@
   </div>
   <form class="card" [formGroup]="infos" (ngSubmit)="enregistrerInfos()" novalidate>
     @if (erreurInfos()) {
-      <app-alert tone="danger" title="Non enregistré" style="margin-bottom: 16px">{{
+      <app-alert tone="danger" title="Non enregistré" class="mb-bloc">{{
         erreurInfos()
       }}</app-alert>
     }
@@ -64,7 +64,7 @@
   </div>
   <form class="card" [formGroup]="mdp" (ngSubmit)="changerMdp()" novalidate>
     @if (erreurMdp()) {
-      <app-alert tone="danger" title="Mot de passe inchangé" style="margin-bottom: 16px">{{
+      <app-alert tone="danger" title="Mot de passe inchangé" class="mb-bloc">{{
         erreurMdp()
       }}</app-alert>
     }

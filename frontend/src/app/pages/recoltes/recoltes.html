@@ -46,7 +46,7 @@
   }
 </section>
 
-<div class="grid-2" style="margin-top: 24px">
+<div class="grid-2 mt-section">
   <section class="card total" aria-labelledby="t-total">
     <h2 id="t-total" class="petit-titre">Total récolté cette saison</h2>
     @if (data.chargement()) {
@@ -91,7 +91,7 @@
   </section>
 </div>
 
-<section class="card card-flush" style="margin-top: 24px" aria-labelledby="t-hist">
+<section class="card card-flush mt-section" aria-labelledby="t-hist">
   <div class="card-head">
     <h2 id="t-hist">Historique</h2>
     <div class="chips" role="group" aria-label="Filtrer par parcelle">
@@ -115,7 +115,7 @@
       }
     </div>
   </div>
-  <div style="padding: 0 24px 20px">
+  <div class="card-body">
     @if (historique().length) {
       <div class="table-wrap">
         <table class="table stack">

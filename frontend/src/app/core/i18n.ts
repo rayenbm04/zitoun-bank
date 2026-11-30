@@ -14,6 +14,8 @@ export const TEXTES: Record<string, { fr: string; ar: string }> = {
   'nav.principal': { fr: 'Navigation principale', ar: 'القائمة الرئيسية' },
   'nav.ouvrir': { fr: 'Ouvrir le menu', ar: 'فتح القائمة' },
   'nav.fermer': { fr: 'Fermer le menu', ar: 'إغلاق القائمة' },
+  'nav.reduire': { fr: 'Réduire le menu', ar: 'تصغير القائمة' },
+  'nav.agrandir': { fr: 'Agrandir le menu', ar: 'توسيع القائمة' },
   'nav.deconnexion': { fr: 'Se déconnecter', ar: 'تسجيل الخروج' },
   'nav.passer': { fr: 'Aller au contenu', ar: 'الانتقال إلى المحتوى' },
   'nav.espace': { fr: 'Espace agriculteur', ar: 'فضاء الفلاح' },

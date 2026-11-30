@@ -26,6 +26,8 @@ export class PrefsService {
       ? lire('zitoun_bank_sombre') === '1'
       : typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches,
   );
+  /** Menu latéral réduit à une barre d’icônes (ordinateur uniquement). */
+  readonly menuReduit = signal<boolean>(lire('zitoun_bank_menu_reduit') === '1');
 
   constructor() {
     effect(() => {
@@ -39,6 +41,11 @@ export class PrefsService {
       document.documentElement.classList.toggle('dark', s);
       ecrire('zitoun_bank_sombre', s ? '1' : '0');
     });
+    effect(() => ecrire('zitoun_bank_menu_reduit', this.menuReduit() ? '1' : '0'));
+  }
+
+  basculerMenu(): void {
+    this.menuReduit.update((r) => !r);
   }
 
   basculerLangue(): void {

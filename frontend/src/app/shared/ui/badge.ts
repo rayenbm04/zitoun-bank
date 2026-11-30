@@ -20,7 +20,7 @@ const TONS: Record<string, Ton> = {
   'En attente': { bg: 'var(--warn-bg)', fg: 'var(--warn-fg)', icone: 'horloge' },
   Entrée: { bg: 'var(--ok-bg)', fg: 'var(--ok-fg)', icone: 'entree' },
   Sortie: { bg: 'var(--surface-2)', fg: 'var(--text-strong)', icone: 'sortie2' },
-  'Meilleure offre': { bg: '#f3e6b5', fg: '#6b5209', icone: 'etoile' },
+  'Meilleure offre': { bg: 'var(--best-bg)', fg: 'var(--best-fg)', icone: 'etoile' },
 };
 
 @Component({

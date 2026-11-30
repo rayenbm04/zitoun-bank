@@ -30,7 +30,7 @@
   />
 </section>
 
-<section class="card vente" style="margin-top: 24px" aria-labelledby="t-form">
+<section class="card vente mt-section" aria-labelledby="t-form">
   <div class="card-head"><h2 id="t-form">Nouvelle vente</h2></div>
 
   @if (offreChoisie(); as o) {
@@ -49,7 +49,7 @@
     </app-alert>
   }
   @if (erreurStock()) {
-    <app-alert tone="danger" title="Vente non enregistrée" style="margin-bottom: 16px">{{
+    <app-alert tone="danger" title="Vente non enregistrée" class="mb-bloc">{{
       erreurStock()
     }}</app-alert>
   }
@@ -125,7 +125,7 @@
   </form>
 </section>
 
-<section class="card card-flush" style="margin-top: 24px" aria-labelledby="t-hist">
+<section class="card card-flush mt-section" aria-labelledby="t-hist">
   <div class="card-head">
     <h2 id="t-hist">Historique des ventes</h2>
     <div class="chips" role="group" aria-label="Filtrer par statut">
@@ -163,7 +163,7 @@
       </button>
     </div>
   </div>
-  <div style="padding: 0 24px 20px">
+  <div class="card-body">
     @if (historique().length) {
       <div class="table-wrap">
         <table class="table stack">

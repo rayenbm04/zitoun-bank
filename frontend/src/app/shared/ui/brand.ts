@@ -23,10 +23,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       color: var(--olive-900);
     }
     :host-context(html.dark) {
-      color: #f6f1e4;
+      color: var(--creme);
     }
     :host(.inverse) {
-      color: #f6f1e4;
+      color: var(--creme);
     }
     .mark {
       width: 36px;

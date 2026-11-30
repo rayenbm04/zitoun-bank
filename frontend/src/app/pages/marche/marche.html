@@ -53,12 +53,12 @@
 </div>
 
 @if (data.chargement()) {
-  <div class="grid-main" style="margin-top: 24px">
+  <div class="grid-main mt-section">
     <span class="skeleton" style="height: 300px; border-radius: 28px"></span>
     <span class="skeleton" style="height: 300px; border-radius: 20px"></span>
   </div>
 } @else if (meilleure(); as m) {
-  <div class="grid-main" style="margin-top: 24px">
+  <div class="grid-main mt-section">
     <section class="meilleure" aria-labelledby="t-best">
       <div class="m-haut">
         <span class="m-etiquette"><app-icon name="etoile" />Meilleure offre</span>
@@ -120,14 +120,14 @@
   </div>
 }
 
-<section class="card card-flush" style="margin-top: 24px" aria-labelledby="t-offres">
+<section class="card card-flush mt-section" aria-labelledby="t-offres">
   <div class="card-head">
     <div>
       <h2 id="t-offres">Offres des acheteurs</h2>
       <p>{{ offres().length }} offres correspondent à vos filtres</p>
     </div>
   </div>
-  <div style="padding: 0 24px 20px">
+  <div class="card-body">
     @if (data.chargement()) {
       @for (i of [1, 2, 3, 4]; track i) {
         <span class="skeleton" style="height: 52px; margin-bottom: 10px"></span>
