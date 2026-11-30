@@ -11,10 +11,11 @@ import { Field } from '../../shared/ui/field';
 import { Alert } from '../../shared/ui/alert';
 import { LineChart, Serie } from '../../shared/ui/charts';
 import { ToastService } from '../../shared/ui/toast';
+import { EmptyState } from '../../shared/ui/empty-state';
 
 @Component({
   selector: 'app-production',
-  imports: [ReactiveFormsModule, KpiCard, Badge, Icon, Field, Alert, LineChart],
+  imports: [ReactiveFormsModule, KpiCard, Badge, Icon, Field, Alert, LineChart, EmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './production.html',
   styleUrl: './production.css',

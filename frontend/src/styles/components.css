@@ -659,6 +659,53 @@ html[dir='rtl'] .badge {
   box-shadow: var(--shadow-1);
 }
 
+/* Choix exclusif court (période, unité) : boutons de même largeur et un curseur qui glisse.
+   Sur le conteneur : style="--n: 3; --i: 1" (nombre d’options, index choisi). */
+.segment {
+  --sens: 1;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+html[dir='rtl'] .segment {
+  --sens: -1;
+}
+.segment::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  inset-inline-start: 3px;
+  width: calc((100% - 6px) / var(--n, 2));
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  transform: translateX(calc(var(--i, 0) * 100% * var(--sens)));
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.segment button {
+  position: relative;
+  min-height: 34px;
+  padding: 0 var(--sp-4);
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-2) ease;
+}
+.segment button:hover,
+.segment button[aria-pressed='true'] {
+  color: var(--text-strong);
+}
+
 .chips {
   display: flex;
   gap: var(--sp-2);
