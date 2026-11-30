@@ -31,7 +31,7 @@ export class ToastService {
   template: `
     <div class="zone" role="status" aria-live="polite">
       @for (t of service.toasts(); track t.id) {
-        <div class="toast" [class]="'toast t-' + t.ton">
+        <div class="toast" [class]="'toast t-' + t.ton" animate.leave="sortie">
           <app-icon [name]="t.ton === 'ok' ? 'succes' : t.ton === 'danger' ? 'erreur' : 'info'" />
           <div class="txt">
             <strong>{{ t.titre }}</strong>
@@ -67,41 +67,35 @@ export class ToastService {
       gap: 12px;
       align-items: flex-start;
       padding: 14px 12px 14px 16px;
-      background: var(--olive-900);
-      color: #f6f1e4;
-      border-radius: 14px;
+      background: var(--inverse-bg);
+      color: var(--inverse-fg);
+      border-radius: var(--r-lg);
       box-shadow: var(--shadow-3);
-      animation: entree 260ms var(--ease-out);
+      animation: entree var(--dur-2) var(--ease-out);
     }
-    html.dark .toast {
-      background: #f6f1e4;
-      color: #2f3a17;
+    /* La sortie glisse vers le bord et dure moins longtemps que l’entrée. */
+    .toast.sortie {
+      animation: sortie var(--dur-1) var(--ease-in) forwards;
     }
     .toast > app-icon {
       width: 22px;
       height: 22px;
-      color: var(--or-clair);
+      color: var(--inverse-accent);
       margin-top: 1px;
     }
-    html.dark .toast > app-icon {
-      color: #3f4a1e;
-    }
     .t-danger > app-icon {
-      color: #f2b8b1;
-    }
-    html.dark .t-danger > app-icon {
-      color: #b3261e;
+      color: var(--inverse-danger);
     }
     .txt {
       flex: 1;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      font-size: 0.9375rem;
+      font-size: var(--fs-ui);
     }
     .txt span {
       opacity: 0.85;
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
     }
     .x {
       width: 32px;
@@ -109,7 +103,7 @@ export class ToastService {
       border: none;
       background: transparent;
       color: inherit;
-      border-radius: 8px;
+      border-radius: var(--r-sm);
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -117,7 +111,7 @@ export class ToastService {
     }
     .x:hover {
       opacity: 1;
-      background: rgba(255, 255, 255, 0.1);
+      background: var(--inverse-hover);
     }
     .x app-icon {
       width: 18px;
@@ -126,7 +120,22 @@ export class ToastService {
     @keyframes entree {
       from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(12px) scale(0.98);
+      }
+    }
+    @keyframes sortie {
+      to {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+    }
+    :host-context([dir='rtl']) .toast.sortie {
+      animation-name: sortie-rtl;
+    }
+    @keyframes sortie-rtl {
+      to {
+        opacity: 0;
+        transform: translateX(-24px);
       }
     }
     @media (max-width: 720px) {

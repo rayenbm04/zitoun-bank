@@ -90,7 +90,7 @@ import { Icon } from './icon';
       height: 22px;
     }
     h3 {
-      font-size: 1.125rem;
+      font-size: var(--fs-md);
     }
     p {
       color: var(--text-muted);

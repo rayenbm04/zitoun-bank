@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
 import { Icon } from './icon';
 
 @Component({
@@ -6,7 +6,7 @@ import { Icon } from './icon';
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="kpi" [class.featured]="featured()">
+    <div class="kpi" [class.featured]="featured()" [class.apparait]="apparait()">
       @if (loading()) {
         <span class="skeleton ic"></span>
         <span class="skeleton" style="width: 55%; height: 14px"></span>
@@ -46,12 +46,20 @@ import { Icon } from './icon';
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
       padding: var(--sp-5) var(--sp-5) var(--sp-4);
-      box-shadow: var(--shadow-1);
+    }
+    /* Fondu du squelette vers les vraies valeurs, uniquement au premier chargement. */
+    .apparait > * {
+      animation: apparait var(--dur-2) var(--ease-out) both;
+    }
+    @keyframes apparait {
+      from {
+        opacity: 0;
+      }
     }
     .ic {
       width: 44px;
       height: 44px;
-      border-radius: 14px;
+      border-radius: var(--r-md);
       display: grid;
       place-items: center;
       background: var(--icon-bg);
@@ -67,7 +75,7 @@ import { Icon } from './icon';
       font-weight: 600;
     }
     .value {
-      font-size: 2rem;
+      font-size: var(--fs-xl);
       font-weight: 700;
       line-height: 1.1;
       color: var(--text-strong);
@@ -77,7 +85,7 @@ import { Icon } from './icon';
       text-overflow: ellipsis;
     }
     .value small {
-      font-size: 1rem;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--text-muted);
       margin-inline-start: 6px;
@@ -103,7 +111,7 @@ import { Icon } from './icon';
       color: var(--ok-fg);
       background: var(--ok-bg);
       padding: 1px 8px 1px 6px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
     }
     .trend.down {
       color: var(--danger-fg);
@@ -116,12 +124,10 @@ import { Icon } from './icon';
     @media (max-width: 720px) {
       .kpi {
         padding: var(--sp-4);
-        border-radius: 16px;
       }
       .ic {
         width: 36px;
         height: 36px;
-        border-radius: 11px;
         margin-bottom: var(--sp-2);
       }
       .ic app-icon {
@@ -129,10 +135,10 @@ import { Icon } from './icon';
         height: 22px;
       }
       .value {
-        font-size: 1.5rem;
+        font-size: var(--fs-lg);
       }
       .value small {
-        font-size: 0.875rem;
+        font-size: var(--fs-sm);
         margin-inline-start: 4px;
       }
     }
@@ -148,4 +154,10 @@ export class KpiCard {
   readonly trendLabel = input('');
   readonly featured = input(false);
   readonly loading = input(false);
+
+  /** Vrai juste après le passage « chargement → données » ; faux si la carte s’affiche déjà remplie. */
+  readonly apparait = linkedSignal<boolean, boolean>({
+    source: this.loading,
+    computation: (charge, avant) => !charge && (avant?.source === true || avant?.value === true),
+  });
 }

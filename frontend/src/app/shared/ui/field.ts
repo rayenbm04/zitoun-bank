@@ -15,7 +15,9 @@ import { Icon } from './icon';
     </label>
     <ng-content />
     @if (error()) {
-      <span class="error" [id]="for() + '-msg'"><app-icon name="erreur" />{{ error() }}</span>
+      <span class="error" [id]="for() + '-msg'" animate.enter="apparait"
+        ><app-icon name="erreur" />{{ error() }}</span
+      >
     } @else if (hint()) {
       <span class="hint" [id]="for() + '-msg'">{{ hint() }}</span>
     }
@@ -24,6 +26,15 @@ import { Icon } from './icon';
     .opt {
       font-weight: 400;
       color: var(--text-muted);
+    }
+    .apparait {
+      animation: apparait var(--dur-2) var(--ease-out);
+    }
+    @keyframes apparait {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
     }
   `,
 })

@@ -33,7 +33,7 @@
   />
 </section>
 
-<section class="card" style="margin-top: 24px" aria-labelledby="t-form">
+<section class="card mt-section" aria-labelledby="t-form">
   <div class="card-head">
     <h2 id="t-form">Nouveau pressage</h2>
     <span class="rendement" [class.vide]="rendementSaisi() === null" aria-live="polite">
@@ -46,7 +46,7 @@
     </span>
   </div>
   @if (erreurStock()) {
-    <app-alert tone="danger" title="Pressage non enregistré" style="margin-bottom: 16px">{{
+    <app-alert tone="danger" title="Pressage non enregistré" class="mb-bloc">{{
       erreurStock()
     }}</app-alert>
   }
@@ -113,10 +113,10 @@
   </form>
 </section>
 
-<div class="grid-main" style="margin-top: 24px">
+<div class="grid-main mt-section">
   <section class="card card-flush" aria-labelledby="t-hist">
     <div class="card-head"><h2 id="t-hist">Historique des pressages</h2></div>
-    <div style="padding: 0 24px 20px">
+    <div class="card-body">
       <div class="table-wrap">
         <table class="table stack">
           <thead>

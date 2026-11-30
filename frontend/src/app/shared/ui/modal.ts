@@ -43,6 +43,8 @@ import { Icon } from './icon';
     </dialog>
   `,
   styles: `
+    /* Entrée et sortie animées sans JavaScript : l’état fermé sert de point de départ
+       (@starting-style) et de point d’arrivée ; la sortie est plus courte que l’entrée. */
     dialog {
       padding: 0;
       border: none;
@@ -50,17 +52,47 @@ import { Icon } from './icon';
       max-width: min(560px, calc(100vw - 32px));
       width: 100%;
       color: var(--text);
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transition:
+        opacity var(--dur-1) var(--ease-in),
+        transform var(--dur-1) var(--ease-in),
+        overlay var(--dur-1) allow-discrete,
+        display var(--dur-1) allow-discrete;
+    }
+    dialog[open] {
+      opacity: 1;
+      transform: none;
+      transition-duration: var(--dur-2);
+      transition-timing-function: var(--ease-out);
+    }
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
     }
     dialog::backdrop {
-      background: rgba(23, 28, 14, 0.55);
+      background: var(--overlay);
       backdrop-filter: blur(2px);
+      opacity: 0;
+      transition:
+        opacity var(--dur-1) ease,
+        overlay var(--dur-1) allow-discrete,
+        display var(--dur-1) allow-discrete;
     }
-    dialog[open] .panel {
-      animation: pop 220ms var(--ease-out);
+    dialog[open]::backdrop {
+      opacity: 1;
+      transition-duration: var(--dur-2);
+    }
+    @starting-style {
+      dialog[open]::backdrop {
+        opacity: 0;
+      }
     }
     .panel {
       background: var(--surface);
-      border-radius: var(--r-xl);
+      border-radius: var(--r-lg);
       box-shadow: var(--shadow-3);
       border: 1px solid var(--border);
     }
@@ -74,7 +106,7 @@ import { Icon } from './icon';
       width: 44px;
       height: 44px;
       flex: none;
-      border-radius: 14px;
+      border-radius: var(--r-md);
       display: grid;
       place-items: center;
       background: var(--danger-bg);
@@ -89,7 +121,7 @@ import { Icon } from './icon';
       min-width: 0;
     }
     h2 {
-      font-size: 1.375rem;
+      font-size: var(--fs-lg);
     }
     .titres p {
       color: var(--text-muted);
@@ -100,12 +132,15 @@ import { Icon } from './icon';
       height: 40px;
       flex: none;
       border: none;
-      border-radius: 10px;
+      border-radius: var(--r-md);
       background: transparent;
       color: var(--text-muted);
       display: grid;
       place-items: center;
       cursor: pointer;
+      transition:
+        background-color var(--dur-1) ease,
+        color var(--dur-1) ease;
     }
     .x:hover {
       background: var(--surface-2);
@@ -130,12 +165,6 @@ import { Icon } from './icon';
       gap: 12px;
       padding: 16px 24px 24px;
       flex-wrap: wrap;
-    }
-    @keyframes pop {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
-      }
     }
     @media (max-width: 720px) {
       footer {

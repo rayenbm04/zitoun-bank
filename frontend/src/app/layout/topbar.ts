@@ -34,7 +34,12 @@ import { Logo } from '../shared/ui/brand';
       <h1 class="titre">{{ prefs.t(titre()) }}</h1>
 
       <div class="outils">
-        <div class="langue" role="group" [attr.aria-label]="prefs.t('top.langue')">
+        <div
+          class="langue"
+          [class.ar]="prefs.langue() === 'ar'"
+          role="group"
+          [attr.aria-label]="prefs.t('top.langue')"
+        >
           <button
             type="button"
             [attr.aria-pressed]="prefs.langue() === 'fr'"
@@ -84,6 +89,8 @@ import { Logo } from '../shared/ui/brand';
               id="pop-notifs"
               role="region"
               [attr.aria-label]="prefs.t('top.notifs')"
+              animate.enter="zb-tombe-entree"
+              animate.leave="zb-tombe-sortie"
             >
               <p class="pop-titre">{{ prefs.t('top.notifs') }}</p>
               <ul>
@@ -129,7 +136,12 @@ import { Logo } from '../shared/ui/brand';
             <app-icon name="chevron-bas" />
           </button>
           @if (ouvert() === 'compte') {
-            <div class="pop pop-compte" id="pop-compte">
+            <div
+              class="pop pop-compte"
+              id="pop-compte"
+              animate.enter="zb-tombe-entree"
+              animate.leave="zb-tombe-sortie"
+            >
               <div class="qui">
                 <strong>{{ auth.user()?.prenom }} {{ auth.user()?.nom }}</strong>
                 <small>{{ auth.user()?.email }}</small>
@@ -155,19 +167,19 @@ import { Logo } from '../shared/ui/brand';
       align-items: center;
       gap: 16px;
       min-height: var(--topbar-h);
-      padding: 12px 40px;
+      padding: var(--sp-3) var(--sp-10);
       background: color-mix(in srgb, var(--bg) 88%, transparent);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .logo-mobile {
       display: none;
-      border-radius: 10px;
+      border-radius: var(--r-md);
     }
     .titre {
       flex: 1;
       min-width: 0;
-      font-size: 1.625rem;
+      font-size: var(--fs-xl);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -175,50 +187,78 @@ import { Logo } from '../shared/ui/brand';
     .outils {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--sp-2);
     }
+    /* Sélecteur de langue : un seul curseur qui glisse sous la langue choisie. */
     .langue {
+      --cran: 40px;
+      position: relative;
       display: inline-flex;
       padding: 3px;
-      border-radius: 12px;
+      border-radius: var(--r-md);
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
+    .langue::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      inset-inline-start: 3px;
+      width: var(--cran);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      box-shadow: var(--shadow-1);
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    .langue.ar::before {
+      transform: translateX(-100%);
+    }
+    :host-context([dir='ltr']) .langue.ar::before {
+      transform: translateX(100%);
+    }
     .langue button {
-      min-width: 40px;
+      position: relative;
+      width: var(--cran);
       height: 36px;
       border: none;
-      border-radius: 9px;
+      border-radius: var(--r-sm);
       background: transparent;
       cursor: pointer;
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.875rem;
+      font-size: var(--fs-sm);
+      transition: color var(--dur-2) ease;
     }
     .langue button[lang='ar'] {
       font-family: var(--font-ar);
-      font-size: 1rem;
+      font-size: var(--fs-base);
     }
     .langue button[aria-pressed='true'] {
-      background: var(--surface);
       color: var(--text-strong);
-      box-shadow: var(--shadow-1);
     }
     .ico {
       position: relative;
       width: 44px;
       height: 44px;
-      border-radius: 12px;
+      border-radius: var(--r-md);
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-strong);
       display: grid;
       place-items: center;
       cursor: pointer;
+      transition:
+        background-color var(--dur-1) ease,
+        border-color var(--dur-1) ease,
+        transform var(--dur-1) var(--ease-out);
     }
     .ico:hover {
       background: var(--surface-2);
       border-color: var(--border);
+    }
+    .ico:active {
+      transform: scale(0.95);
     }
     .ico app-icon {
       width: 21px;
@@ -231,9 +271,9 @@ import { Logo } from '../shared/ui/brand';
       min-width: 18px;
       height: 18px;
       padding: 0 5px;
-      border-radius: 999px;
-      background: var(--danger-fg);
-      color: #fff;
+      border-radius: var(--r-pill);
+      background: var(--danger-solid);
+      color: var(--on-danger);
       font-size: 11px;
       font-weight: 700;
       display: grid;
@@ -246,12 +286,13 @@ import { Logo } from '../shared/ui/brand';
       gap: 8px;
       height: 44px;
       padding: 0 8px 0 4px;
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       border: 1px solid var(--border);
       background: var(--surface);
       cursor: pointer;
       color: var(--text-strong);
       font-weight: 600;
+      transition: border-color var(--dur-1) ease;
     }
     :host-context([dir='rtl']) .compte {
       padding: 0 4px 0 8px;
@@ -263,6 +304,10 @@ import { Logo } from '../shared/ui/brand';
       width: 16px;
       height: 16px;
       color: var(--text-muted);
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    .compte[aria-expanded='true'] app-icon {
+      transform: rotate(180deg);
     }
     .avatar {
       width: 34px;
@@ -271,8 +316,8 @@ import { Logo } from '../shared/ui/brand';
       display: grid;
       place-items: center;
       background: var(--olive-700);
-      color: #fdfbf5;
-      font-size: 0.8125rem;
+      color: var(--on-dark);
+      font-size: var(--fs-sm);
       font-weight: 700;
     }
     .pop-zone {
@@ -286,11 +331,14 @@ import { Logo } from '../shared/ui/brand';
       max-width: calc(100vw - 24px);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: var(--r-lg);
       box-shadow: var(--shadow-3);
       padding: 10px;
       z-index: 50;
-      animation: pop 180ms var(--ease-out);
+      transform-origin: top right;
+    }
+    :host-context([dir='rtl']) .pop {
+      transform-origin: top left;
     }
     .pop-titre {
       font-weight: 700;
@@ -309,9 +357,10 @@ import { Logo } from '../shared/ui/brand';
       display: flex;
       gap: 12px;
       padding: 10px;
-      border-radius: 12px;
+      border-radius: var(--r-md);
       text-decoration: none;
       color: var(--text);
+      transition: background-color var(--dur-1) ease;
     }
     .n:hover {
       background: var(--surface-2);
@@ -320,7 +369,7 @@ import { Logo } from '../shared/ui/brand';
       width: 36px;
       height: 36px;
       flex: none;
-      border-radius: 10px;
+      border-radius: var(--r-md);
       display: grid;
       place-items: center;
       background: var(--info-bg);
@@ -350,11 +399,11 @@ import { Logo } from '../shared/ui/brand';
     }
     .n-txt strong {
       color: var(--text-strong);
-      font-size: 0.9375rem;
+      font-size: var(--fs-ui);
     }
     .n-txt small {
       color: var(--text-muted);
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
     }
     .vide {
       padding: 12px;
@@ -384,7 +433,7 @@ import { Logo } from '../shared/ui/brand';
       width: 100%;
       min-height: 44px;
       padding: 0 10px;
-      border-radius: 10px;
+      border-radius: var(--r-md);
       border: none;
       background: transparent;
       color: var(--text-strong);
@@ -392,6 +441,7 @@ import { Logo } from '../shared/ui/brand';
       cursor: pointer;
       font-weight: 500;
       text-align: start;
+      transition: background-color var(--dur-1) ease;
     }
     .item:hover {
       background: var(--surface-2);
@@ -401,26 +451,19 @@ import { Logo } from '../shared/ui/brand';
       height: 18px;
       color: var(--icon);
     }
-    @keyframes pop {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-    }
-
     @media (max-width: 1100px) {
       .barre {
-        padding-inline: 28px;
+        padding-inline: var(--sp-6);
       }
     }
     @media (max-width: 720px) {
       .barre {
-        padding: 10px 16px;
+        padding: 10px var(--sp-4);
         gap: 10px;
         min-height: 64px;
       }
       .titre {
-        font-size: 1.1875rem;
+        font-size: var(--fs-md);
       }
       .compte .nom,
       .compte app-icon {
@@ -437,10 +480,15 @@ import { Logo } from '../shared/ui/brand';
         gap: 2px;
       }
       .langue {
+        --cran: 32px;
         padding: 2px;
       }
+      .langue::before {
+        top: 2px;
+        bottom: 2px;
+        inset-inline-start: 2px;
+      }
       .langue button {
-        min-width: 32px;
         height: 34px;
       }
       .ico {

@@ -17,16 +17,18 @@
   background: var(--_bg);
   color: var(--_fg);
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: var(--fs-ui);
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    transform var(--dur-fast) ease;
+    background-color var(--dur-1) ease,
+    border-color var(--dur-1) ease,
+    color var(--dur-1) ease,
+    box-shadow var(--dur-1) ease,
+    transform var(--dur-1) var(--ease-out);
 }
 html[dir='rtl'] .btn {
   font-family: var(--font-ar);
@@ -36,8 +38,8 @@ html[dir='rtl'] .btn {
   --_bd: var(--sauge);
   text-decoration: none;
 }
-.btn:active {
-  transform: translateY(1px);
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 .btn:focus-visible {
   border-radius: var(--r-md);
@@ -57,6 +59,7 @@ html[dir='rtl'] .btn {
 .btn-primary:hover {
   --_bg: var(--btn-primary-hover);
   --_bd: var(--btn-primary-hover);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--or) 30%, transparent);
 }
 .btn-secondary {
   --_bg: var(--btn-secondary-bg);
@@ -79,23 +82,18 @@ html[dir='rtl'] .btn {
   --_bd: transparent;
 }
 .btn-danger {
-  --_bg: var(--danger-fg);
-  --_fg: #fff;
-  --_bd: var(--danger-fg);
+  --_bg: var(--danger-solid);
+  --_fg: var(--on-danger);
+  --_bd: var(--danger-solid);
 }
 .btn-danger:hover {
-  --_bg: #96201a;
-  --_bd: #96201a;
-}
-html.dark .btn-danger {
-  --_bg: #c4433a;
-  --_bd: #c4433a;
+  --_bg: var(--danger-solid-hover);
+  --_bd: var(--danger-solid-hover);
 }
 .btn-sm {
   min-height: 36px;
   padding: 0 var(--sp-3);
   font-size: var(--fs-sm);
-  border-radius: 10px;
 }
 .btn-icon {
   width: 44px;
@@ -136,7 +134,6 @@ html.dark .btn-danger {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: var(--sp-6);
-  box-shadow: var(--shadow-1);
 }
 .card-head {
   display: flex;
@@ -164,6 +161,21 @@ html[dir='rtl'] .card-head h2 {
 }
 .card-flush > .card-head {
   padding: var(--sp-5) var(--sp-6) 0;
+}
+/* Corps d’une carte sans marge intérieure (tableaux, listes) : remplace les style="padding…" des pages. */
+.card-body {
+  padding: 0 var(--sp-6) var(--sp-5);
+}
+
+/* Espacements verticaux entre blocs d’une page. */
+.mt-section {
+  margin-top: var(--sp-6);
+}
+.mt-bloc {
+  margin-top: var(--sp-4);
+}
+.mb-bloc {
+  margin-bottom: var(--sp-4);
 }
 
 .kpi-grid {
@@ -219,8 +231,9 @@ html[dir='rtl'] .card-head h2 {
   border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
   transition:
-    border-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
+    border-color var(--dur-1) ease,
+    background-color var(--dur-1) ease,
+    box-shadow var(--dur-2) var(--ease-out);
 }
 .field textarea {
   min-height: 120px;
@@ -243,7 +256,7 @@ html[dir='rtl'] select.input {
 .input::placeholder,
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #8b8e78;
+  color: var(--placeholder);
 }
 .input:hover,
 .field input:hover,
@@ -256,7 +269,7 @@ html[dir='rtl'] select.input {
 .field select:focus-visible,
 .field textarea:focus-visible {
   border-color: var(--olive-700);
-  box-shadow: 0 0 0 3px rgba(124, 139, 79, 0.28);
+  box-shadow: 0 0 0 4px var(--input-focus-halo);
   border-radius: var(--r-md);
 }
 html.dark .input:focus-visible,
@@ -264,7 +277,6 @@ html.dark .field input:focus-visible,
 html.dark .field select:focus-visible,
 html.dark .field textarea:focus-visible {
   border-color: var(--or-clair);
-  box-shadow: 0 0 0 3px rgba(226, 195, 90, 0.25);
 }
 .field input:disabled,
 .field select:disabled {
@@ -309,7 +321,7 @@ html.dark .field textarea:focus-visible {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   cursor: pointer;
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -433,10 +445,10 @@ html[dir='rtl'] .badge {
   align-items: flex-start;
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
-  border-inline-start: 4px solid var(--info-line);
+  border-inline-start: 3px solid var(--info-line);
   background: var(--info-bg);
   color: var(--info-fg);
-  font-size: 0.9375rem;
+  font-size: var(--fs-ui);
 }
 .alert > app-icon {
   width: 20px;
@@ -479,25 +491,17 @@ html[dir='rtl'] .badge {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.9375rem;
+  font-size: var(--fs-ui);
 }
+/* En-tête discret : une ligne fine plutôt qu’un bandeau coloré, pour laisser parler les données. */
 .table th {
   text-align: start;
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
   padding: var(--sp-3) var(--sp-4);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
   white-space: nowrap;
-}
-.table th:first-child {
-  border-start-start-radius: var(--r-md);
-  border-end-start-radius: var(--r-md);
-}
-.table th:last-child {
-  border-start-end-radius: var(--r-md);
-  border-end-end-radius: var(--r-md);
 }
 .table td {
   padding: 14px var(--sp-4);
@@ -508,14 +512,11 @@ html[dir='rtl'] .badge {
 .table tbody tr:last-child td {
   border-bottom: none;
 }
-.table tbody tr {
-  transition: background-color var(--dur-fast) ease;
+.table td {
+  transition: background-color var(--dur-1) ease;
 }
 .table tbody tr:hover td {
-  background: color-mix(in srgb, var(--sauge-clair) 45%, transparent);
-}
-html.dark .table tbody tr:hover td {
-  background: var(--surface-2);
+  background: var(--row-hover);
 }
 .table .t-num {
   text-align: end;
@@ -537,10 +538,7 @@ html.dark .table tbody tr:hover td {
   font-weight: 400;
 }
 .table tr.is-best td {
-  background: color-mix(in srgb, #f3e6b5 55%, var(--surface));
-}
-html.dark .table tr.is-best td {
-  background: #2e2a12;
+  background: var(--row-best);
 }
 .price {
   color: var(--accent-text);
@@ -563,32 +561,30 @@ html.dark .table tr.is-best td {
     display: block;
     width: 100%;
   }
+  /* Sur mobile, chaque ligne devient un bloc séparé par un trait, et non une carte dans la carte. */
   .table.stack tr {
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    padding: var(--sp-2) var(--sp-4);
-    margin-bottom: var(--sp-3);
-    background: var(--surface);
+    padding: var(--sp-3) 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .table.stack tbody tr:last-child {
+    border-bottom: none;
   }
   .table.stack tr.is-best {
-    border-color: var(--or);
-    box-shadow: inset 4px 0 0 var(--or);
+    padding-inline-start: var(--sp-3);
+    box-shadow: inset 3px 0 0 var(--or);
+  }
+  .table.stack tr.is-best td {
+    background: none;
   }
   .table.stack td {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--sp-4);
-    padding: 10px 0;
-    border-bottom: 1px dashed var(--border);
+    padding: 6px 0;
+    border-bottom: none;
     text-align: end;
     background: none !important;
-  }
-  .table.stack tbody tr:last-child td {
-    border-bottom: 1px dashed var(--border);
-  }
-  .table.stack td:last-child {
-    border-bottom: none !important;
   }
   .table.stack td::before {
     content: attr(data-label);
@@ -600,8 +596,9 @@ html.dark .table tr.is-best td {
   .table.stack td.t-main {
     display: block;
     text-align: start;
-    font-size: var(--fs-md);
+    font-size: var(--fs-base);
     font-weight: 700;
+    padding-bottom: var(--sp-2);
   }
   .table.stack td.t-main .t-sub {
     margin-top: 2px;
@@ -625,7 +622,7 @@ html.dark .table tr.is-best td {
   display: inline-flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   border: 1px solid var(--border);
   max-width: 100%;
@@ -638,12 +635,16 @@ html.dark .table tr.is-best td {
   min-height: 40px;
   padding: 0 var(--sp-4);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-muted);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    color var(--dur-1) ease,
+    box-shadow var(--dur-2) var(--ease-out);
 }
 .tab app-icon {
   width: 18px;
@@ -676,18 +677,22 @@ html.dark .table tr.is-best td {
   font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--dur-1) ease,
+    border-color var(--dur-1) ease,
+    color var(--dur-1) ease,
+    transform var(--dur-1) var(--ease-out);
 }
 .chip:hover {
   border-color: var(--sauge);
 }
-.chip[aria-pressed='true'] {
-  background: var(--olive-700);
-  border-color: var(--olive-700);
-  color: #fdfbf5;
+.chip:active {
+  transform: scale(0.97);
 }
-html.dark .chip[aria-pressed='true'] {
-  background: #4b5824;
-  border-color: #6b7a3a;
+.chip[aria-pressed='true'] {
+  background: var(--chip-on-bg);
+  border-color: var(--chip-on-bd);
+  color: var(--chip-on-fg);
 }
 .chip app-icon {
   width: 14px;
@@ -801,7 +806,7 @@ html.dark .chip[aria-pressed='true'] {
   height: 100%;
   border-radius: inherit;
   background: var(--feuille);
-  transition: width 400ms var(--ease-out);
+  transition: width var(--dur-3) var(--ease-out);
 }
 .gauge.low > span {
   background: var(--danger-line);
@@ -837,7 +842,17 @@ html.dark .chip[aria-pressed='true'] {
   }
   .card {
     padding: var(--sp-4);
-    border-radius: 16px;
+  }
+  .card-flush > .card-head {
+    padding: var(--sp-4) var(--sp-4) 0;
+  }
+  .card-body {
+    padding: 0 var(--sp-4) var(--sp-4);
+  }
+  /* Le titre se resserre pour que le bouton d’action reste sur la même ligne. */
+  .card-head > :first-child {
+    flex: 1 1 10rem;
+    min-width: 0;
   }
   .form-grid {
     grid-template-columns: minmax(0, 1fr);

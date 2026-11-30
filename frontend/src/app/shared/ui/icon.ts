@@ -64,6 +64,7 @@ const TRAIT: Record<string, string> = {
   recherche: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   filtre: '<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>',
   sortie: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  panneau: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/>',
   'chevron-bas': '<path d="m6 9 6 6 6-6"/>',
   'chevron-fin': '<path d="m9 18 6-6-6-6"/>',
   retour: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
