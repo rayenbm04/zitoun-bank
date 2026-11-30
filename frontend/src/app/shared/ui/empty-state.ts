@@ -45,7 +45,7 @@ import { Icon } from './icon';
     .disc {
       fill: var(--sauge-clair);
     }
-    html.dark .disc {
+    :host-context(html.dark) .disc {
       fill: #2a3320;
     }
     .tige {
@@ -54,7 +54,7 @@ import { Icon } from './icon';
       stroke-width: 2.4;
       stroke-linecap: round;
     }
-    html.dark .tige {
+    :host-context(html.dark) .tige {
       stroke: #9aab89;
     }
     .f1 {
@@ -69,7 +69,7 @@ import { Icon } from './icon';
     .o2 {
       fill: var(--olive-700);
     }
-    html.dark .o2 {
+    :host-context(html.dark) .o2 {
       fill: #cfd9b1;
     }
     .pastille {

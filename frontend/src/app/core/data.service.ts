@@ -59,6 +59,16 @@ export class DataService {
 
   readonly chargement = signal(true);
   readonly erreurChargement = signal(false);
+  private finChargement = 0;
+
+  /**
+   * Vrai si les données viennent d’arriver (moins de 2 s) : les pages s’en servent pour jouer
+   * leurs animations d’apparition au premier chargement seulement, même quand l’API a répondu
+   * avant que le code de la page soit téléchargé.
+   */
+  chargementRecent(): boolean {
+    return Date.now() - this.finChargement < 2000;
+  }
 
   readonly parcelles = signal<Parcelle[]>([]);
 
@@ -123,6 +133,7 @@ export class DataService {
         this.offres.set(d.offres);
         this.ventes.set(d.ventes);
         this.taches.set(d.taches);
+        this.finChargement = Date.now();
         this.chargement.set(false);
       },
       error: () => {

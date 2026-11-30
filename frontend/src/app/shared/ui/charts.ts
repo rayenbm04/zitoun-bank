@@ -55,6 +55,7 @@ const fmt = (v: number, d: number) =>
         role="img"
         [attr.aria-label]="label()"
         dir="ltr"
+        [class.anime]="anime()"
         (mouseleave)="survol.set(null)"
       >
         <defs>
@@ -75,10 +76,10 @@ const fmt = (v: number, d: number) =>
           </text>
         }
         @if (aire(); as a) {
-          <path [attr.d]="a" [attr.fill]="'url(#' + gid + ')'" />
+          <path [attr.d]="a" [attr.fill]="'url(#' + gid + ')'" class="aire" />
         }
         @for (s of traces(); track s.nom) {
-          <path [attr.d]="s.d" [class]="'ligne c-' + s.couleur" />
+          <path [attr.d]="s.d" [class]="'ligne c-' + s.couleur" pathLength="1" />
           @for (p of s.points; track $index) {
             <circle
               [attr.cx]="p.x"
@@ -177,8 +178,31 @@ const fmt = (v: number, d: number) =>
     }
     .axe {
       fill: var(--text-muted);
-      font-size: 12px;
+      font-size: var(--fs-xs);
       font-family: var(--font-body);
+    }
+    /* Premier affichage : les courbes se tracent, puis l’aire et l’étiquette apparaissent. */
+    .anime .ligne:not(.c-sauge) {
+      stroke-dasharray: 1;
+      animation: tracer 900ms var(--ease-out) both;
+    }
+    .anime .aire,
+    .anime .tag,
+    .anime .pt {
+      animation: fondu var(--dur-3) ease 600ms both;
+    }
+    @keyframes tracer {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes fondu {
+      from {
+        opacity: 0;
+      }
     }
     .g0 {
       stop-color: var(--or);
@@ -198,46 +222,34 @@ const fmt = (v: number, d: number) =>
       stroke: var(--or);
     }
     .ligne.c-olive {
-      stroke: var(--olive-700);
+      stroke: var(--serie-olive);
     }
     .ligne.c-sauge {
       stroke: var(--sauge);
       stroke-dasharray: 6 6;
     }
-    :host-context(html.dark) .ligne.c-olive {
-      stroke: #cfd9b1;
-    }
     .pt {
       stroke: var(--surface);
       stroke-width: 3;
-      transition: r 120ms ease;
+      transition: r var(--dur-1) ease;
     }
     .pt.c-or {
       fill: var(--or);
     }
     .pt.c-olive {
-      fill: var(--olive-700);
+      fill: var(--serie-olive);
     }
     .pt.c-sauge {
       fill: var(--sauge);
     }
-    :host-context(html.dark) .pt.c-olive {
-      fill: #cfd9b1;
-    }
     .tag rect {
-      fill: var(--olive-900);
-    }
-    :host-context(html.dark) .tag rect {
-      fill: var(--or);
+      fill: var(--etiquette-bg);
     }
     .tag text {
-      fill: #fdfbf5;
-      font-size: 13px;
+      fill: var(--etiquette-fg);
+      font-size: var(--fs-sm);
       font-weight: 700;
       font-family: var(--font-body);
-    }
-    :host-context(html.dark) .tag text {
-      fill: #2f3a17;
     }
     .curseur {
       stroke: var(--sauge);
@@ -246,11 +258,11 @@ const fmt = (v: number, d: number) =>
     .bulle rect {
       fill: var(--surface);
       stroke: var(--border-strong);
-      filter: drop-shadow(0 4px 10px rgba(47, 58, 23, 0.15));
+      filter: drop-shadow(0 4px 10px var(--bulle-ombre));
     }
     .bulle text {
       fill: var(--text-strong);
-      font-size: 12px;
+      font-size: var(--fs-xs);
       font-family: var(--font-body);
     }
     .bulle .b-titre {
@@ -261,7 +273,7 @@ const fmt = (v: number, d: number) =>
       gap: 18px;
       flex-wrap: wrap;
       margin-top: 8px;
-      font-size: 0.8125rem;
+      font-size: var(--fs-sm);
       color: var(--text-muted);
     }
     .legende span {
@@ -279,13 +291,10 @@ const fmt = (v: number, d: number) =>
       background: var(--or);
     }
     .legende i.c-olive {
-      background: var(--olive-700);
+      background: var(--serie-olive);
     }
     .legende i.c-sauge {
       background: var(--sauge);
-    }
-    :host-context(html.dark) .legende i.c-olive {
-      background: #cfd9b1;
     }
   `,
 })
@@ -293,6 +302,8 @@ export class LineChart {
   private static n = 0;
   readonly gid = `lc-grad-${++LineChart.n}`;
 
+  /** Trace les courbes à l’affichage (à réserver au premier chargement des données). */
+  readonly anime = input(false);
   readonly etiquettes = input.required<string[]>();
   readonly series = input.required<Serie[]>();
   readonly label = input('Graphique');
@@ -316,6 +327,8 @@ export class LineChart {
 
   private readonly bornes = computed(() => {
     const v = this.series().flatMap((s) => s.valeurs);
+    // Aucune valeur (compte neuf) : une échelle neutre plutôt que Math.min() = Infinity.
+    if (!v.length) return { min: 0, max: 1, g: [0, 1] };
     const min = Math.min(...v),
       max = Math.max(...v);
     const marge = (max - min) * 0.15 || 1;
@@ -344,9 +357,11 @@ export class LineChart {
     this.bornes().g.map((v) => ({ v, y: this.y(v), txt: fmt(v, v % 1 ? 1 : 0) })),
   );
 
+  /** Une courbe par série ; une série sans valeur est ignorée (pas de point à tracer). */
   readonly traces = computed(() =>
-    this.series().map((s) => {
+    this.series().flatMap((s) => {
       const points = s.valeurs.map((v, i) => ({ x: this.x(i), y: this.y(v) }));
+      if (!points.length) return [];
       let d = `M${points[0].x},${points[0].y}`;
       for (let i = 0; i < points.length - 1; i++) {
         const p0 = points[i - 1] ?? points[i],
@@ -359,7 +374,7 @@ export class LineChart {
           c2y = p2.y - (p3.y - p1.y) / 6;
         d += ` C${c1x},${c1y} ${c2x},${c2y} ${p2.x},${p2.y}`;
       }
-      return { nom: s.nom, couleur: s.couleur, points, d };
+      return [{ nom: s.nom, couleur: s.couleur, points, d }];
     }),
   );
 
@@ -373,7 +388,7 @@ export class LineChart {
   readonly dernier = computed(() => {
     const t = this.traces()[0];
     const s = this.series()[0];
-    if (!t || this.survol() !== null) return null;
+    if (!t || !s?.valeurs.length || this.survol() !== null) return null;
     const p = t.points.at(-1)!;
     return { x: Math.min(p.x, this.W - 40), y: p.y, txt: fmt(s.valeurs.at(-1)!, this.decimales()) };
   });

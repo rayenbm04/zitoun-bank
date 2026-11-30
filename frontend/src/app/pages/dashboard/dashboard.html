@@ -1,166 +1,301 @@
-<div class="intro">
-  <p class="salut">{{ p.t('db.bonjour') }} {{ auth.user()?.prenom }}. {{ p.t('db.intro') }}</p>
-  <div class="intro-droite">
-    @if (meteo(); as m) {
-      <a
-        routerLink="/meteo"
-        class="meteo-mini"
-        [attr.aria-label]="
-          'Météo à ' +
-          m.region +
-          ' : ' +
-          temps(m.maintenant.code).libelle +
-          ', ' +
-          arrondi(m.maintenant.temperature) +
-          ' °C'
-        "
-      >
-        <app-icon [name]="temps(m.maintenant.code).icone" /><span class="num"
-          >{{ arrondi(m.maintenant.temperature) }} °C</span
-        >{{ m.region }}
-      </a>
-    }
-    <p class="date"><app-icon name="calendrier" />{{ aujourdhui() }}</p>
-  </div>
-</div>
-
-<section class="kpi-grid" aria-label="Indicateurs clés">
-  <app-kpi
-    [label]="p.t('db.huile')"
-    [value]="p.nombre(data.stockHuileL())"
-    [unit]="p.t('u.L')"
-    [hint]="p.t('db.huile.hint')"
-    icon="goutte"
-    [loading]="data.chargement()"
-  />
-  <app-kpi
-    [label]="p.t('db.olives')"
-    [value]="p.nombre(data.stockOlivesKg())"
-    [unit]="p.t('u.kg')"
-    [hint]="p.t('db.olives.hint')"
-    icon="panier"
-    [loading]="data.chargement()"
-  />
-  <app-kpi
-    [label]="p.t('db.prix')"
-    [value]="p.nombre(data.prixMoyenDuJour(), 2)"
-    [unit]="p.t('u.tndL')"
-    [hint]="p.t('Extra vierge')"
-    icon="etiquette"
-    [featured]="true"
-    [trend]="variation() >= 0 ? 'up' : 'down'"
-    [trendLabel]="(variation() >= 0 ? '+' : '') + p.nombre(variation(), 1) + ' %'"
-    [loading]="data.chargement()"
-  />
-  <app-kpi
-    [label]="p.t('db.ventes')"
-    [value]="p.nombre(data.montantDuMois())"
-    [unit]="p.t('u.tnd')"
-    [hint]="p.t('db.ventes.hint', { n: data.ventesDuMois().length })"
-    icon="billet"
-    [loading]="data.chargement()"
-  />
-</section>
-
-<div class="grid-main zone">
-  <section class="card" aria-labelledby="t-courbe">
-    <div class="card-head">
-      <div>
-        <h2 id="t-courbe">{{ p.t('db.courbe') }}</h2>
-        <p>{{ p.t('db.courbe.sous') }}</p>
+<div class="tableau">
+  <div class="intro">
+    <div class="intro-texte">
+      <p class="salut">{{ p.t('db.bonjour') }} {{ auth.user()?.prenom }}. {{ p.t('db.intro') }}</p>
+      <div class="contexte">
+        @if (meteo(); as m) {
+          <a
+            routerLink="/meteo"
+            class="meteo-mini"
+            [attr.aria-label]="
+              'Météo à ' +
+              m.region +
+              ' : ' +
+              temps(m.maintenant.code).libelle +
+              ', ' +
+              arrondi(m.maintenant.temperature) +
+              ' °C'
+            "
+          >
+            <app-icon [name]="temps(m.maintenant.code).icone" /><span class="num"
+              >{{ arrondi(m.maintenant.temperature) }} °C</span
+            >{{ m.region }}
+          </a>
+        }
+        <p class="date"><app-icon name="calendrier" />{{ aujourdhui() }}</p>
       </div>
-      <a routerLink="/marche" class="btn btn-outline btn-sm">{{ p.t('db.voirMarche') }}</a>
     </div>
-    @if (data.chargement()) {
-      <span class="skeleton" style="height: 240px; border-radius: 14px"></span>
-    } @else {
-      <app-line-chart
-        [etiquettes]="mois()"
-        [series]="series()"
-        [label]="p.t('db.courbe')"
-        [unite]="p.t('u.tndL')"
-        [decimales]="2"
-        [hauteur]="320"
-      />
-    }
-  </section>
+    <div class="periode">
+      <span class="field-label" id="l-periode">{{ p.t('db.periode') }}</span>
+      <div
+        class="segment"
+        role="group"
+        aria-labelledby="l-periode"
+        style="--n: 3"
+        [style.--i]="indexPeriode()"
+      >
+        @for (x of periodes; track x.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="periode() === x.id"
+            (click)="choisirPeriode(x.id)"
+          >
+            {{ p.t(x.cle) }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
 
-  <section class="card" aria-labelledby="t-alertes">
-    <div class="card-head">
-      <h2 id="t-alertes">{{ p.t('db.alertes') }}</h2>
-      @if (data.alertes().length) {
-        <span class="compteur">{{ data.alertes().length }}</span>
+  @if (data.chargement()) {
+    <span class="skeleton sk-flux"></span>
+    <span class="skeleton sk-bilan"></span>
+  } @else if (!data.erreurChargement()) {
+    <app-flux-saison
+      [recolteKg]="data.totalRecolteKg()"
+      [presseKg]="data.olivesPresseesKg()"
+      [huileL]="data.huileProduiteL()"
+      [venduL]="venduL()"
+      [rendement]="data.rendementMoyen()"
+      [seuilOlives]="seuilOlives"
+      [anime]="apparition()"
+    />
+
+    <section class="bilan" [attr.aria-label]="p.t('bl.titre')">
+      <div class="m">
+        <span class="m-label">{{ p.t('bl.ventes.' + periode()) }}</span>
+        <span class="m-valeur"
+          ><app-nombre [valeur]="montantPeriode()" [depuisZero]="apparition()" /><small>{{
+            p.t('u.tnd')
+          }}</small></span
+        >
+        <span class="m-detail">
+          {{
+            p.t('bl.ventes.detail', {
+              n: ventesPeriode().length,
+              l: p.nombre(litresPeriode()),
+            })
+          }}
+        </span>
+        @if (evolution(); as e) {
+          @if (e.aucune) {
+            <span class="m-detail">{{ p.t('bl.evol.aucune', { j: e.j }) }}</span>
+          } @else {
+            <span class="tendance" [class.baisse]="!e.hausse">
+              <app-icon [name]="e.hausse ? 'hausse' : 'baisse'" />
+              {{
+                p.t('bl.evol', {
+                  pct: (e.hausse ? '+' : '−') + p.nombre(abs(e.pct)),
+                  j: e.j,
+                })
+              }}
+            </span>
+          }
+        }
+      </div>
+
+      <div class="m m-prix">
+        <span class="m-label">{{ p.t('bl.prix') }}</span>
+        <span class="m-valeur"
+          ><app-nombre
+            [valeur]="data.prixMoyenDuJour()"
+            [decimales]="2"
+            [depuisZero]="apparition()"
+          /><small>{{ p.t('u.tndL') }}</small></span
+        >
+        @if (meilleureExtra(); as o) {
+          <a routerLink="/marche" class="m-detail m-lien">
+            {{ p.t('bl.prix.meilleur', { p: p.nombre(o.prixParL, 2), a: o.acheteur }) }}
+            <app-icon name="chevron-fin" />
+          </a>
+        } @else {
+          <span class="m-detail">{{ p.t('bl.prix.aucune') }}</span>
+        }
+      </div>
+
+      <div class="m">
+        <span class="m-label">{{ p.t('bl.stock') }}</span>
+        <span class="m-valeur"
+          ><app-nombre [valeur]="valeurStock()" [depuisZero]="apparition()" /><small>{{
+            p.t('u.tnd')
+          }}</small></span
+        >
+        <span class="m-detail">{{
+          p.t('bl.stock.detail', { l: p.nombre(data.stockHuileL()) })
+        }}</span>
+      </div>
+    </section>
+  }
+
+  <div class="grid-main">
+    <section class="card" aria-labelledby="t-courbe">
+      <div class="card-head">
+        <div>
+          <h2 id="t-courbe">
+            {{ p.t('db.courbe') }}
+            <span class="indicatif">{{ p.t('db.courbe.indicatif') }}</span>
+          </h2>
+          <p>{{ p.t('db.courbe.sous') }}</p>
+        </div>
+        <a routerLink="/marche" class="btn btn-outline btn-sm">{{ p.t('db.voirMarche') }}</a>
+      </div>
+      @if (data.chargement()) {
+        <span class="skeleton sk-courbe"></span>
+      } @else {
+        <app-line-chart
+          [etiquettes]="mois()"
+          [series]="series()"
+          [label]="p.t('db.courbe')"
+          [unite]="p.t('u.tndL')"
+          [decimales]="2"
+          [hauteur]="300"
+          [anime]="apparition()"
+        />
+        <p class="note">{{ p.t('db.courbe.note') }}</p>
       }
-    </div>
-    <div class="alertes">
+    </section>
+
+    <section class="card" aria-labelledby="t-alertes">
+      <div class="card-head">
+        <h2 id="t-alertes">{{ p.t('db.alertes') }}</h2>
+        @if (data.alertes().length) {
+          <span class="compteur">{{ data.alertes().length }}</span>
+        }
+      </div>
       @if (data.chargement()) {
         @for (i of [1, 2, 3]; track i) {
-          <span class="skeleton" style="height: 72px; border-radius: 12px"></span>
+          <span class="skeleton sk-alerte"></span>
         }
       } @else {
-        @for (a of data.alertes(); track a.id) {
-          <app-alert
-            [tone]="a.ton"
-            [icon]="a.icone"
-            [title]="p.t(a.titre, a.vars)"
-            [stacked]="true"
+        <ul class="alertes" [class.calme]="!alertesTouchees()">
+          @for (a of alertesVisibles(); track a.id) {
+            <li animate.enter="zb-fondu-entree">
+              @if (a.lien) {
+                <a [routerLink]="a.lien" [class]="'al al-' + a.ton">
+                  <span class="al-ic"><app-icon [name]="a.icone" /></span>
+                  <span class="al-txt">
+                    <strong>{{ p.t(a.titre, a.vars) }}</strong>
+                    <small>{{ p.t(a.texte, a.vars) }}</small>
+                  </span>
+                  <app-icon name="chevron-fin" class="al-go" />
+                </a>
+              } @else {
+                <div [class]="'al al-' + a.ton">
+                  <span class="al-ic"><app-icon [name]="a.icone" /></span>
+                  <span class="al-txt">
+                    <strong>{{ p.t(a.titre, a.vars) }}</strong>
+                    <small>{{ p.t(a.texte, a.vars) }}</small>
+                  </span>
+                </div>
+              }
+            </li>
+          } @empty {
+            <li><app-empty [title]="p.t('db.alertes.aucune')" icon="succes" /></li>
+          }
+        </ul>
+        @if (alertesTriees().length > 3) {
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm voir-plus"
+            [attr.aria-expanded]="toutesAlertes()"
+            (click)="basculerAlertes()"
           >
-            <span class="txt">{{ p.t(a.texte, a.vars) }}</span>
-            @if (a.lien && a.action) {
-              <a slot="action" [routerLink]="a.lien" class="lien-action"
-                >{{ p.t(a.action) }}<app-icon name="chevron-fin"
-              /></a>
-            }
-          </app-alert>
-        } @empty {
-          <app-empty [title]="p.t('db.alertes.aucune')" icon="succes" />
+            {{
+              toutesAlertes()
+                ? p.t('db.alertes.moins')
+                : p.t('db.alertes.plus', { n: alertesTriees().length - 3 })
+            }}
+            <app-icon name="chevron-bas" [class.retourne]="toutesAlertes()" />
+          </button>
         }
       }
-    </div>
-  </section>
-</div>
+    </section>
+  </div>
 
-<section class="card card-flush zone" aria-labelledby="t-ventes">
-  <div class="card-head">
-    <h2 id="t-ventes">{{ p.t('db.dernieres') }}</h2>
-    <a routerLink="/ventes" class="btn btn-ghost btn-sm"
-      >{{ p.t('db.tout') }}<app-icon name="chevron-fin"
-    /></a>
-  </div>
-  <div class="table-wrap pad">
-    @if (data.chargement()) {
-      @for (i of [1, 2, 3]; track i) {
-        <span class="skeleton" style="height: 44px; margin-bottom: 10px"></span>
-      }
-    } @else {
-      <table class="table stack">
-        <thead>
-          <tr>
-            <th scope="col">{{ p.t('col.date') }}</th>
-            <th scope="col">{{ p.t('col.acheteur') }}</th>
-            <th scope="col">{{ p.t('col.qualite') }}</th>
-            <th scope="col" class="t-num">{{ p.t('col.quantite') }}</th>
-            <th scope="col" class="t-num">{{ p.t('col.montant') }}</th>
-            <th scope="col">{{ p.t('col.statut') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (v of dernieres(); track v.id) {
-            <tr>
-              <td [attr.data-label]="p.t('col.date')" class="num">{{ p.date(v.date) }}</td>
-              <td [attr.data-label]="p.t('col.acheteur')" class="t-main">{{ v.acheteur }}</td>
-              <td [attr.data-label]="p.t('col.qualite')"><app-badge [valeur]="v.qualite" /></td>
-              <td [attr.data-label]="p.t('col.quantite')" class="t-num">
-                {{ p.nombre(v.quantiteL) }} {{ p.t('u.L') }}
-              </td>
-              <td [attr.data-label]="p.t('col.montant')" class="t-num strong">
-                {{ p.nombre(v.quantiteL * v.prixParL, 2) }} {{ p.t('u.tnd') }}
-              </td>
-              <td [attr.data-label]="p.t('col.statut')"><app-badge [valeur]="v.statut" /></td>
-            </tr>
+  <div class="grid-main">
+    <section class="card" aria-labelledby="t-activite">
+      <div class="card-head">
+        <div>
+          <h2 id="t-activite">{{ p.t('ac.titre') }}</h2>
+          <p>{{ p.t('ac.periode.' + periode()) }}</p>
+        </div>
+        <a routerLink="/stocks" class="btn btn-ghost btn-sm"
+          >{{ p.t('ac.tous') }}<app-icon name="chevron-fin"
+        /></a>
+      </div>
+      @if (data.chargement()) {
+        @for (i of [1, 2, 3, 4]; track i) {
+          <span class="skeleton sk-ligne"></span>
+        }
+      } @else {
+        <ol class="fil" [class.calme]="!filtreTouche()">
+          @for (x of activite(); track x.id) {
+            <li class="ev" animate.enter="zb-fondu-entree">
+              <span class="ev-ic" aria-hidden="true"><app-icon [name]="x.icone" /></span>
+              <div class="ev-txt">
+                <a [routerLink]="x.lien" class="ev-titre">{{ x.titre }}</a>
+                @if (x.detail || x.statut) {
+                  <span class="ev-detail">
+                    {{ x.detail }}
+                    @if (x.statut) {
+                      <app-badge [valeur]="x.statut" />
+                    }
+                  </span>
+                }
+              </div>
+              <div class="ev-fin">
+                <span class="ev-valeur">{{ x.valeur }}</span>
+                <time [attr.datetime]="x.date">{{ quand(x.date) }}</time>
+              </div>
+            </li>
+          } @empty {
+            <li>
+              <app-empty [title]="p.t('ac.vide')" [text]="p.t('ac.vide.txt')" icon="horloge">
+                <button type="button" class="btn btn-outline" (click)="choisirPeriode('saison')">
+                  {{ p.t('ac.voirSaison') }}
+                </button>
+              </app-empty>
+            </li>
           }
-        </tbody>
-      </table>
-    }
+        </ol>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="t-travaux">
+      <div class="card-head">
+        <h2 id="t-travaux">{{ p.t('tr.titre') }}</h2>
+        <a routerLink="/calendrier" class="btn btn-ghost btn-sm"
+          >{{ p.t('nav.calendrier') }}<app-icon name="chevron-fin"
+        /></a>
+      </div>
+      @if (data.chargement()) {
+        @for (i of [1, 2, 3]; track i) {
+          <span class="skeleton sk-ligne"></span>
+        }
+      } @else {
+        <ul class="travaux">
+          @for (t of prochainsTravaux(); track t.id) {
+            <li>
+              <span class="jour" aria-hidden="true">
+                <strong>{{ jourDuMois(t.date) }}</strong>
+                <small>{{ moisCourt(t.date) }}</small>
+              </span>
+              <span class="tr-txt">
+                <strong>{{ p.t(t.type) }}</strong>
+                <small
+                  ><span class="sr-only">{{ p.date(t.date) }}, </span>{{ detailTache(t) }}</small
+                >
+              </span>
+            </li>
+          } @empty {
+            <li>
+              <app-empty [title]="p.t('tr.vide')" [text]="p.t('tr.vide.txt')" icon="calendrier">
+                <a routerLink="/calendrier" class="btn btn-outline">{{ p.t('tr.planifier') }}</a>
+              </app-empty>
+            </li>
+          }
+        </ul>
+      }
+    </section>
   </div>
-</section>
+</div>
