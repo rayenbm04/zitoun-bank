@@ -8,6 +8,8 @@ const router = express.Router();
 router.use(requireAuth);
 
 const QUALITES = ['Extra vierge', 'Vierge', 'Ordinaire'];
+// Une vente avance toujours dans le même sens : en attente, puis livrée, puis payée.
+const STATUT_PRECEDENT = { Livrée: 'En attente', Payée: 'Livrée' };
 
 function versVente(row) {
   return {
@@ -62,6 +64,24 @@ router.post('/', route(async (req, res) => {
   );
   const [rows] = await pool.query('SELECT * FROM ventes WHERE id = ?', [result.insertId]);
   res.status(201).json(versVente(rows[0]));
+}));
+
+/** Fait avancer le statut d’une vente (livrée, puis payée) ; la quantité et le prix ne changent pas. */
+router.patch('/:id', route(async (req, res) => {
+  const id = Number(req.params.id);
+  const statut = String(req.body.statut || '');
+  if (!Number.isInteger(id) || id < 1) return res.status(404).json({ message: 'Vente introuvable.' });
+  if (!STATUT_PRECEDENT[statut]) return res.status(400).json({ message: 'Statut inconnu.' });
+
+  const [ventes] = await pool.query('SELECT statut FROM ventes WHERE id = ? AND user_id = ?', [id, req.userId]);
+  if (ventes.length === 0) return res.status(404).json({ message: 'Vente introuvable.' });
+  if (ventes[0].statut !== STATUT_PRECEDENT[statut]) {
+    return res.status(400).json({ message: `Une vente « ${ventes[0].statut.toLowerCase()} » ne peut pas passer à « ${statut.toLowerCase()} ».` });
+  }
+
+  await pool.query('UPDATE ventes SET statut = ? WHERE id = ? AND user_id = ?', [statut, id, req.userId]);
+  const [rows] = await pool.query('SELECT * FROM ventes WHERE id = ?', [id]);
+  res.json(versVente(rows[0]));
 }));
 
 module.exports = router;

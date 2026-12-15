@@ -13,7 +13,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DataService } from '../../core/data.service';
 import { PrefsService } from '../../core/prefs.service';
-import { QUALITES, QualiteHuile, StatutVente } from '../../core/models';
+import { QUALITES, QualiteHuile, StatutVente, Vente } from '../../core/models';
 import { KpiCard } from '../../shared/ui/kpi-card';
 import { Badge } from '../../shared/ui/badge';
 import { Icon } from '../../shared/ui/icon';
@@ -41,6 +41,7 @@ export class Ventes {
   readonly qualites = QUALITES;
   readonly erreurStock = signal('');
   readonly envoi = signal(false);
+  readonly statutEnCours = signal<number | null>(null);
   readonly filtre = signal<StatutVente | 'toutes'>('toutes');
   readonly offreChoisie = computed(
     () => this.data.offres().find((o) => o.id === Number(this.offre())) ?? null,
@@ -133,5 +134,28 @@ export class Ventes {
     );
     this.router.navigate(['/ventes']);
     this.form.reset();
+  }
+
+  /** Statut suivant d’une vente : en attente, puis livrée, puis payée. */
+  suivant(statut: StatutVente): StatutVente | null {
+    if (statut === 'En attente') return 'Livrée';
+    if (statut === 'Livrée') return 'Payée';
+    return null;
+  }
+
+  async avancerStatut(v: Vente): Promise<void> {
+    const statut = this.suivant(v.statut);
+    if (!statut) return;
+    this.statutEnCours.set(v.id);
+    const erreur = await this.data.changerStatutVente(v.id, statut);
+    this.statutEnCours.set(null);
+    if (erreur) {
+      this.toast.afficher('Statut non modifié', erreur, 'danger');
+      return;
+    }
+    this.toast.afficher(
+      `Vente ${statut.toLowerCase()}`,
+      `${v.acheteur} · ${this.p.nombre(v.quantiteL)} L`,
+    );
   }
 }

@@ -11,6 +11,7 @@ import {
   Pressage,
   QualiteHuile,
   Recolte,
+  StatutVente,
   Tache,
   Vente,
 } from './models';
@@ -456,6 +457,18 @@ export class DataService {
     try {
       const enregistree = await firstValueFrom(this.http.post<Vente>(`${API_URL}/ventes`, v));
       this.ventes.update((list) => [...list, enregistree]);
+      return null;
+    } catch (e) {
+      return messageErreur(e);
+    }
+  }
+
+  async changerStatutVente(id: number, statut: StatutVente): Promise<string | null> {
+    try {
+      const modifiee = await firstValueFrom(
+        this.http.patch<Vente>(`${API_URL}/ventes/${id}`, { statut }),
+      );
+      this.ventes.update((list) => list.map((v) => (v.id === id ? modifiee : v)));
       return null;
     } catch (e) {
       return messageErreur(e);
