@@ -189,7 +189,24 @@
                 <td data-label="Montant" class="t-num strong">
                   {{ p.nombre(v.quantiteL * v.prixParL, 2) }} TND
                 </td>
-                <td data-label="Statut"><app-badge [valeur]="v.statut" /></td>
+                <td data-label="Statut">
+                  <div class="statut">
+                    <app-badge [valeur]="v.statut" />
+                    @if (suivant(v.statut); as prochain) {
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-sm"
+                        [disabled]="statutEnCours() === v.id"
+                        [attr.aria-label]="
+                          'Marquer la vente à ' + v.acheteur + ' comme ' + prochain.toLowerCase()
+                        "
+                        (click)="avancerStatut(v)"
+                      >
+                        {{ prochain === 'Livrée' ? 'Marquer livrée' : 'Marquer payée' }}
+                      </button>
+                    }
+                  </div>
+                </td>
               </tr>
             }
           </tbody>
