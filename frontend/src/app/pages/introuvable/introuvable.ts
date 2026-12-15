@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Location } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from '../../shared/ui/icon';
 import { Logo, OliveTree } from '../../shared/ui/brand';
 
@@ -11,29 +12,32 @@ import { Logo, OliveTree } from '../../shared/ui/brand';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="entete">
-      <a routerLink="/" aria-label="Zitoun Bank, accueil"><app-logo /></a>
+      <a routerLink="/" [attr.aria-label]="p.t('Zitoun Bank, accueil')"><app-logo /></a>
     </header>
     <main class="zone">
       <div class="illu"><app-olive-tree /></div>
       <div class="texte">
         <p class="code" aria-hidden="true">404</p>
-        <h1>Cette page n’existe pas</h1>
+        <h1>{{ p.t('Cette page n’existe pas') }}</h1>
         <p class="sous">
-          L’adresse est peut-être mal saisie, ou la page a été déplacée. Aucune olive n’a été
-          perdue.
+          {{
+            p.t(
+              'L’adresse est peut-être mal saisie, ou la page a été déplacée. Aucune olive n’a été perdue.'
+            )
+          }}
         </p>
         <div class="actions">
           @if (auth.isLoggedIn()) {
             <a routerLink="/tableau-de-bord" class="btn btn-primary"
-              ><app-icon name="grille" />Tableau de bord</a
+              ><app-icon name="grille" />{{ p.t('Tableau de bord') }}</a
             >
           } @else {
             <a routerLink="/" class="btn btn-primary"
-              ><app-icon name="olive" />Retour à l’accueil</a
+              ><app-icon name="olive" />{{ p.t('Retour à l’accueil') }}</a
             >
           }
           <button type="button" class="btn btn-outline" (click)="retour()">
-            <app-icon name="retour" />Page précédente
+            <app-icon name="retour" />{{ p.t('Page précédente') }}
           </button>
         </div>
       </div>
@@ -116,6 +120,7 @@ import { Logo, OliveTree } from '../../shared/ui/brand';
   `,
 })
 export class Introuvable {
+  readonly p = inject(PrefsService);
   readonly auth = inject(AuthService);
   private readonly location = inject(Location);
 

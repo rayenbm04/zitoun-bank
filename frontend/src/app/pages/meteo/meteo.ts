@@ -34,7 +34,7 @@ export class Meteo {
 
   readonly conseils = computed(() => {
     const m = this.meteo();
-    return m ? conseils(m) : [];
+    return m ? conseils(m, this.p) : [];
   });
 
   readonly temps = decrireTemps;

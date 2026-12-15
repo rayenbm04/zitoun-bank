@@ -1,18 +1,26 @@
-<a class="skip-link" href="#contenu">Aller au contenu</a>
+<a class="skip-link" href="#contenu">{{ p.t('Aller au contenu') }}</a>
 
 <header class="nav" [class.ouvert]="menu()">
   <div class="nav-in">
-    <a routerLink="/" class="logo" aria-label="Zitoun Bank, accueil"><app-logo /></a>
-    <nav class="liens" aria-label="Sections de la page" id="menu-sections">
+    <a routerLink="/" class="logo" [attr.aria-label]="p.t('Zitoun Bank, accueil')"><app-logo /></a>
+    <nav class="liens" [attr.aria-label]="p.t('Sections de la page')" id="menu-sections">
       @for (s of sections; track s.id) {
-        <a routerLink="/" [fragment]="s.id" (click)="menu.set(false)">{{ s.nom }}</a>
+        <a routerLink="/" [fragment]="s.id" (click)="menu.set(false)">{{ p.t(s.nom) }}</a>
       }
       <div class="liens-cta">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm"
+          [attr.lang]="p.langue() === 'fr' ? 'ar' : 'fr'"
+          (click)="p.basculerLangue()"
+        >
+          {{ p.langue() === 'fr' ? 'العربية' : 'Français' }}
+        </button>
         @if (auth.isLoggedIn()) {
-          <a class="btn btn-secondary" routerLink="/tableau-de-bord">Mon espace</a>
+          <a class="btn btn-secondary" routerLink="/tableau-de-bord">{{ p.t('Mon espace') }}</a>
         } @else {
-          <a class="btn btn-ghost" routerLink="/connexion">Se connecter</a>
-          <a class="btn btn-secondary" routerLink="/inscription">Créer un compte</a>
+          <a class="btn btn-ghost" routerLink="/connexion">{{ p.t('Se connecter') }}</a>
+          <a class="btn btn-secondary" routerLink="/inscription">{{ p.t('Créer un compte') }}</a>
         }
       </div>
     </nav>
@@ -22,7 +30,7 @@
       (click)="menu.set(!menu())"
       [attr.aria-expanded]="menu()"
       aria-controls="menu-sections"
-      [attr.aria-label]="menu() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      [attr.aria-label]="p.t(menu() ? 'Fermer le menu' : 'Ouvrir le menu')"
     >
       <app-icon [name]="menu() ? 'fermer' : 'menu'" />
     </button>
@@ -33,60 +41,74 @@
   <section class="hero" aria-labelledby="hero-titre">
     <div class="hero-in">
       <div class="hero-texte">
-        <h1 id="hero-titre">Suivez votre production et vendez au meilleur prix.</h1>
+        <h1 id="hero-titre">{{ p.t('Suivez votre production et vendez au meilleur prix.') }}</h1>
         <p class="hero-sous">
-          Zitoun Bank accompagne les oléiculteurs tunisiens du verger à la vente : récoltes,
-          passages au moulin, stocks d’olives et d’huile, et offres des acheteurs, au même endroit.
+          {{
+            p.t(
+              'Zitoun Bank accompagne les oléiculteurs tunisiens du verger à la vente : récoltes, passages au moulin, stocks d’olives et d’huile, et offres des acheteurs, au même endroit.'
+            )
+          }}
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" routerLink="/inscription">Créer un compte</a>
-          <a class="btn btn-clair btn-lg" routerLink="/connexion">Se connecter</a>
+          <a class="btn btn-primary btn-lg" routerLink="/inscription">{{
+            p.t('Créer un compte')
+          }}</a>
+          <a class="btn btn-clair btn-lg" routerLink="/connexion">{{ p.t('Se connecter') }}</a>
         </div>
-        <p class="hero-note"><app-icon name="valide" />Gratuit, en français et en arabe</p>
+        <p class="hero-note">
+          <app-icon name="valide" />{{ p.t('Gratuit, en français et en arabe') }}
+        </p>
       </div>
       <div class="hero-visuel">
         <app-olive-tree />
         <div class="ticket" aria-hidden="true">
           <span class="t-ic"><app-icon name="etiquette" /></span>
           <span class="t-txt"
-            ><small>Meilleure offre du jour</small><strong>14,20 TND/L</strong
-            ><em>Extra vierge, Sousse</em></span
+            ><small>{{ p.t('Meilleure offre du jour') }}</small
+            ><strong>{{ p.t('14,20 TND/L') }}</strong
+            ><em>{{ p.t('Extra vierge, Sousse') }}</em></span
           >
         </div>
       </div>
     </div>
   </section>
 
-  <section class="chiffres" aria-label="Chiffres clés">
+  <section class="chiffres" [attr.aria-label]="p.t('Chiffres clés')">
     <div class="chiffres-in">
       <div class="c">
-        <strong>340 000 t</strong><span>d’huile d’olive produites en Tunisie en 2024/25</span>
+        <strong>{{ p.t('340 000 t') }}</strong
+        ><span>{{ p.t('d’huile d’olive produites en Tunisie en 2024/25') }}</span>
       </div>
       <div class="c">
-        <strong>2<sup>e</sup></strong
-        ><span>exportateur mondial d’huile d’olive</span>
+        <strong
+          >2<sup>{{ p.t('e') }}</sup></strong
+        ><span>{{ p.t('exportateur mondial d’huile d’olive') }}</span>
       </div>
       <div class="c">
-        <strong>3 clics</strong><span>pour vendre votre huile à la meilleure offre</span>
+        <strong>{{ p.t('3 clics') }}</strong
+        ><span>{{ p.t('pour vendre votre huile à la meilleure offre') }}</span>
       </div>
     </div>
-    <p class="source">Sources : ONH et COI, via Challenges.tn et Kapitalis (2024).</p>
+    <p class="source">{{ p.t('Sources : ONH et COI, via Challenges.tn et Kapitalis (2024).') }}</p>
   </section>
 
   <section id="fonctionnalites" class="bloc" aria-labelledby="t-fonc">
     <div class="bloc-tete">
-      <h2 id="t-fonc">Toute l’exploitation, de l’olivier au litre vendu</h2>
+      <h2 id="t-fonc">{{ p.t('Toute l’exploitation, de l’olivier au litre vendu') }}</h2>
       <p>
-        Six modules reliés entre eux : une récolte remplit le stock d’olives, un pressage le stock
-        d’huile, une vente le vide.
+        {{
+          p.t(
+            'Six modules reliés entre eux : une récolte remplit le stock d’olives, un pressage le stock d’huile, une vente le vide.'
+          )
+        }}
       </p>
     </div>
     <ul class="fonc">
       @for (f of fonctionnalites; track f.titre) {
         <li class="f-carte">
           <span class="f-ic"><app-icon [name]="f.icone" /></span>
-          <h3>{{ f.titre }}</h3>
-          <p>{{ f.texte }}</p>
+          <h3>{{ p.t(f.titre) }}</h3>
+          <p>{{ p.t(f.texte) }}</p>
         </li>
       }
     </ul>
@@ -95,15 +117,15 @@
   <section id="etapes" class="bloc bloc-sauge" aria-labelledby="t-etapes">
     <div class="bloc-in">
       <div class="bloc-tete">
-        <h2 id="t-etapes">Comment ça marche</h2>
-        <p>Trois étapes, de l’inscription à la première vente.</p>
+        <h2 id="t-etapes">{{ p.t('Comment ça marche') }}</h2>
+        <p>{{ p.t('Trois étapes, de l’inscription à la première vente.') }}</p>
       </div>
       <ol class="etapes">
         @for (e of etapes; track e.titre; let i = $index) {
           <li>
             <span class="num" aria-hidden="true">{{ i + 1 }}</span>
-            <h3>{{ e.titre }}</h3>
-            <p>{{ e.texte }}</p>
+            <h3>{{ p.t(e.titre) }}</h3>
+            <p>{{ p.t(e.texte) }}</p>
           </li>
         }
       </ol>
@@ -113,22 +135,30 @@
   <section id="a-propos" class="bloc" aria-labelledby="t-propos">
     <div class="propos">
       <div>
-        <h2 id="t-propos">À propos</h2>
+        <h2 id="t-propos">{{ p.t('À propos') }}</h2>
         <p>
-          La Tunisie compte parmi les premiers producteurs d’huile d’olive au monde. Pourtant,
-          beaucoup de petites et moyennes exploitations suivent encore leur activité sur un carnet,
-          sans vision claire de leurs stocks ni des prix proposés par les acheteurs.
+          {{
+            p.t(
+              'La Tunisie compte parmi les premiers producteurs d’huile d’olive au monde. Pourtant, beaucoup de petites et moyennes exploitations suivent encore leur activité sur un carnet, sans vision claire de leurs stocks ni des prix proposés par les acheteurs.'
+            )
+          }}
         </p>
         <p>
-          Zitoun Bank réunit tout au même endroit et aide l’agriculteur à vendre au bon moment. Ce
-          n’est pas une banque : « zitoun » veut dire olive en arabe, et la plateforme est la banque
-          de vos olives.
+          {{
+            p.t(
+              'Zitoun Bank réunit tout au même endroit et aide l’agriculteur à vendre au bon moment. Ce n’est pas une banque : « zitoun » veut dire olive en arabe, et la plateforme est la banque de vos olives.'
+            )
+          }}
         </p>
-        <p class="note">Projet Web réalisé à SUP’COM, année universitaire 2025/2026.</p>
+        <p class="note">
+          {{ p.t('Projet Web réalisé à SUP’COM, année universitaire 2025/2026.') }}
+        </p>
       </div>
-      <figure class="mot" aria-label="Le mot zitoun en arabe">
+      <figure class="mot" [attr.aria-label]="p.t('Le mot zitoun en arabe')">
         <span lang="ar">زيتون</span>
-        <figcaption><em>zitoun</em> : l’olive</figcaption>
+        <figcaption>
+          <em>{{ p.t('zitoun') }}</em> {{ p.t(': l’olive') }}
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -136,22 +166,30 @@
   <section id="contact" class="bloc bloc-sauge" aria-labelledby="t-contact">
     <div class="bloc-in contact">
       <div class="bloc-tete">
-        <h2 id="t-contact">Contact</h2>
+        <h2 id="t-contact">{{ p.t('Contact') }}</h2>
         <p>
-          Une question, une idée pour la plateforme ? Écrivez-nous, nous répondons sous deux jours
-          ouvrés.
+          {{
+            p.t(
+              'Une question, une idée pour la plateforme ? Écrivez-nous, nous répondons sous deux jours ouvrés.'
+            )
+          }}
         </p>
         <ul class="infos">
-          <li><app-icon name="lieu" />SUP’COM, Cité technologique des communications, Ariana</li>
-          <li><app-icon name="horloge" />Du lundi au vendredi</li>
+          <li>
+            <app-icon name="lieu" />{{
+              p.t('SUP’COM, Cité technologique des communications, Ariana')
+            }}
+          </li>
+          <li><app-icon name="horloge" />{{ p.t('Du lundi au vendredi') }}</li>
         </ul>
       </div>
       <form class="card c-form" [formGroup]="contact" (ngSubmit)="envoyer()" novalidate>
         @if (envoye()) {
-          <app-alert tone="ok" title="Message envoyé"
-            >Merci. Nous vous répondrons à l’adresse indiquée. (Démonstration : aucun e-mail n’est
-            réellement envoyé.)</app-alert
-          >
+          <app-alert tone="ok" title="Message envoyé">{{
+            p.t(
+              'Merci. Nous vous répondrons à l’adresse indiquée. (Démonstration : aucun e-mail n’est réellement envoyé.)'
+            )
+          }}</app-alert>
         }
         <app-field label="Nom" for="c-nom" [error]="erreur('nom')">
           <input id="c-nom" formControlName="nom" autocomplete="name" />
@@ -169,9 +207,9 @@
           [attr.aria-busy]="envoi()"
         >
           @if (envoi()) {
-            <span class="spinner" aria-hidden="true"></span> Envoi…
+            <span class="spinner" aria-hidden="true"></span> {{ p.t('Envoi…') }}
           } @else {
-            <app-icon name="envoyer" />Envoyer le message
+            <app-icon name="envoyer" />{{ p.t('Envoyer le message') }}
           }
         </button>
       </form>
@@ -183,16 +221,21 @@
   <div class="pied-in">
     <div class="p-marque">
       <app-logo [inverse]="true" />
-      <p>Du verger à la vente.</p>
+      <p>{{ p.t('Du verger à la vente.') }}</p>
     </div>
-    <nav aria-label="Liens du pied de page" class="p-liens">
-      <a routerLink="/connexion">Connexion</a>
-      <a routerLink="/inscription">Créer un compte</a>
-      <a routerLink="/" fragment="contact">Contact</a>
-      <a routerLink="/charte">Charte graphique</a>
+    <nav [attr.aria-label]="p.t('Liens du pied de page')" class="p-liens">
+      <a routerLink="/connexion">{{ p.t('Connexion') }}</a>
+      <a routerLink="/inscription">{{ p.t('Créer un compte') }}</a>
+      <a routerLink="/" fragment="contact">{{ p.t('Contact') }}</a>
+      <a routerLink="/charte">{{ p.t('Charte graphique') }}</a>
     </nav>
   </div>
   <p class="copy">
-    © {{ annee }} Zitoun Bank. Projet Web SUP’COM, binôme BEN MIMOUN Rayen et BEN TAMARZIZT Mahdi.
+    {{
+      p.t(
+        '© {a} Zitoun Bank. Projet Web SUP’COM, binôme BEN MIMOUN Rayen et BEN TAMARZIZT Mahdi.',
+        { a: annee }
+      )
+    }}
   </p>
 </footer>

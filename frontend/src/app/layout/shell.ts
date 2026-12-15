@@ -27,15 +27,18 @@ import { Topbar } from './topbar';
             class="erreur-api"
             animate.enter="zb-tombe-entree"
           >
-            Vérifiez que l’API et MySQL sont lancés et que la base est à jour (réimporter
-            database/schema.sql après une mise à jour), puis réessayez.
+            {{
+              prefs.t(
+                'Vérifiez que l’API et MySQL sont lancés et que la base est à jour (réimporter database/schema.sql après une mise à jour), puis réessayez.'
+              )
+            }}
             <button
               slot="action"
               type="button"
               class="btn btn-outline btn-sm"
               (click)="data.charger()"
             >
-              Réessayer
+              {{ prefs.t('Réessayer') }}
             </button>
           </app-alert>
         }

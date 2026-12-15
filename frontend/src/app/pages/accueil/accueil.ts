@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from '../../shared/ui/icon';
 import { Field } from '../../shared/ui/field';
 import { Alert } from '../../shared/ui/alert';
@@ -16,6 +17,7 @@ import { Logo, OliveTree } from '../../shared/ui/brand';
   host: { '(document:keydown.escape)': 'menu.set(false)' },
 })
 export class Accueil {
+  readonly p = inject(PrefsService);
   readonly auth = inject(AuthService);
   private fb = inject(FormBuilder);
 

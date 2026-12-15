@@ -1,11 +1,14 @@
 <div class="page-head">
   <p>
-    Estimez ce que vous rapportera votre récolte avant de la presser et de la vendre. Les valeurs de
-    départ viennent de vos données et des offres du marché ; modifiez-les librement.
+    {{
+      p.t(
+        'Estimez ce que vous rapportera votre récolte avant de la presser et de la vendre. Les valeurs de départ viennent de vos données et des offres du marché ; modifiez-les librement.'
+      )
+    }}
   </p>
   <div class="actions">
     <button type="button" class="btn btn-outline btn-sm" (click)="reinitialiser()">
-      <app-icon name="retour" />Revenir à mes données
+      <app-icon name="retour" />{{ p.t('Revenir à mes données') }}
     </button>
   </div>
 </div>
@@ -18,16 +21,18 @@
     aria-labelledby="t-hyp"
     (submit)="$event.preventDefault()"
   >
-    <div class="card-head"><h2 id="t-hyp">Vos hypothèses</h2></div>
+    <div class="card-head">
+      <h2 id="t-hyp">{{ p.t('Vos hypothèses') }}</h2>
+    </div>
 
     <fieldset>
-      <legend>Production</legend>
+      <legend>{{ p.t('Production') }}</legend>
       <div class="form-grid">
         <app-field
           label="Olives à presser"
           for="s-olives"
           [error]="erreur('olivesKg')"
-          [hint]="'Récolte de la saison : ' + p.nombre(data.totalRecolteKg()) + ' kg'"
+          [hint]="p.t('Récolte de la saison : {n} kg', { n: p.nombre(data.totalRecolteKg()) })"
         >
           <div class="input-affix">
             <input
@@ -39,14 +44,14 @@
               inputmode="numeric"
               aria-describedby="s-olives-msg"
             />
-            <span class="affix">kg</span>
+            <span class="affix">{{ p.t('kg') }}</span>
           </div>
         </app-field>
         <app-field
           label="Rendement"
           for="s-rend"
           [error]="erreur('rendement')"
-          [hint]="'Votre moyenne : ' + p.nombre(data.rendementMoyen(), 1) + ' %'"
+          [hint]="p.t('Votre moyenne : {n} %', { n: p.nombre(data.rendementMoyen(), 1) })"
         >
           <div class="input-affix">
             <input
@@ -66,12 +71,12 @@
     </fieldset>
 
     <fieldset>
-      <legend>Vente</legend>
-      <div class="qualites" role="radiogroup" aria-label="Qualité de l’huile">
+      <legend>{{ p.t('Vente') }}</legend>
+      <div class="qualites" role="radiogroup" [attr.aria-label]="p.t('Qualité de l’huile')">
         @for (q of qualites; track q) {
           <label class="radio-chip">
             <input type="radio" formControlName="qualite" [value]="q" />
-            <span class="badge" [class]="'q-' + $index">{{ q }}</span>
+            <span class="badge" [class]="'q-' + $index">{{ p.t(q) }}</span>
           </label>
         }
       </div>
@@ -81,11 +86,10 @@
         [error]="erreur('prixParL')"
         [hint]="
           meilleurPrix()
-            ? 'Meilleure offre : ' +
-              p.nombre(meilleurPrix(), 2) +
-              ' TND/L · moyenne ' +
-              p.nombre(prixMoyen(), 2) +
-              ' TND/L'
+            ? p.t('Meilleure offre : {m} TND/L · moyenne {y} TND/L', {
+                m: p.nombre(meilleurPrix(), 2),
+                y: p.nombre(prixMoyen(), 2),
+              })
             : 'Aucune offre pour cette qualité'
         "
       >
@@ -99,13 +103,13 @@
             inputmode="decimal"
             aria-describedby="s-prix-msg"
           />
-          <span class="affix">TND/L</span>
+          <span class="affix">{{ p.t('TND/L') }}</span>
         </div>
       </app-field>
     </fieldset>
 
     <fieldset>
-      <legend>Coûts</legend>
+      <legend>{{ p.t('Coûts') }}</legend>
       <div class="form-grid">
         <app-field
           label="Cueillette"
@@ -123,7 +127,7 @@
               inputmode="decimal"
               aria-describedby="s-cueil-msg"
             />
-            <span class="affix">TND/kg</span>
+            <span class="affix">{{ p.t('TND/kg') }}</span>
           </div>
         </app-field>
         <app-field
@@ -142,7 +146,7 @@
               inputmode="decimal"
               aria-describedby="s-moulin-msg"
             />
-            <span class="affix">TND/kg</span>
+            <span class="affix">{{ p.t('TND/kg') }}</span>
           </div>
         </app-field>
         <app-field
@@ -161,7 +165,7 @@
               inputmode="numeric"
               aria-describedby="s-transp-msg"
             />
-            <span class="affix">TND</span>
+            <span class="affix">{{ p.t('TND') }}</span>
           </div>
         </app-field>
         <app-field
@@ -180,7 +184,7 @@
               inputmode="numeric"
               aria-describedby="s-autres-msg"
             />
-            <span class="affix">TND</span>
+            <span class="affix">{{ p.t('TND') }}</span>
           </div>
         </app-field>
       </div>
@@ -188,27 +192,33 @@
   </form>
 
   <section class="card resultat" aria-labelledby="t-res" aria-live="polite">
-    <div class="card-head"><h2 id="t-res">Résultat estimé</h2></div>
+    <div class="card-head">
+      <h2 id="t-res">{{ p.t('Résultat estimé') }}</h2>
+    </div>
     @if (!formuleValide()) {
-      <app-alert tone="warn" title="Hypothèses à corriger"
-        >Certaines valeurs sont hors limites : le résultat ne peut pas être calculé.</app-alert
-      >
+      <app-alert tone="warn" title="Hypothèses à corriger">{{
+        p.t('Certaines valeurs sont hors limites : le résultat ne peut pas être calculé.')
+      }}</app-alert>
     } @else {
       @let r = resultat();
-      <p class="libelle">{{ r.benefice >= 0 ? 'Bénéfice' : 'Perte' }}</p>
+      <p class="libelle">{{ p.t(r.benefice >= 0 ? 'Bénéfice' : 'Perte') }}</p>
       <p class="chiffre" [class.perte]="r.benefice < 0">
         <span class="num">{{ p.nombre(r.benefice) }}</span
-        ><small>TND</small>
+        ><small>{{ p.t('TND') }}</small>
       </p>
       <p class="muted">
-        Marge de {{ p.nombre(r.marge, 1) }} % sur un chiffre d’affaires de
-        {{ p.nombre(r.chiffreAffaires) }} TND.
+        {{
+          p.t('Marge de {m} % sur un chiffre d’affaires de {c} TND.', {
+            m: p.nombre(r.marge, 1),
+            c: p.nombre(r.chiffreAffaires),
+          })
+        }}
       </p>
 
       <div
         class="repartition"
         role="img"
-        [attr.aria-label]="'Répartition du chiffre d’affaires entre les coûts et le bénéfice'"
+        [attr.aria-label]="p.t('Répartition du chiffre d’affaires entre les coûts et le bénéfice')"
       >
         @for (s of r.segments; track s.nom) {
           <span [style.width.%]="s.part" [style.background]="s.couleur"></span>
@@ -217,21 +227,21 @@
       <ul class="legende">
         @for (s of r.segments; track s.nom) {
           <li>
-            <i [style.background]="s.couleur" aria-hidden="true"></i>{{ s.nom
-            }}<span class="num">{{ p.nombre(s.montant) }} TND</span>
+            <i [style.background]="s.couleur" aria-hidden="true"></i>{{ p.t(s.nom)
+            }}<span class="num">{{ p.nombre(s.montant) }} {{ p.t('TND') }}</span>
           </li>
         }
       </ul>
 
       <dl class="dl chiffres">
-        <dt>Huile obtenue</dt>
-        <dd>{{ p.nombre(r.huileL) }} L</dd>
-        <dt>Chiffre d’affaires</dt>
-        <dd>{{ p.nombre(r.chiffreAffaires) }} TND</dd>
-        <dt>Coûts totaux</dt>
-        <dd>{{ p.nombre(r.coutTotal) }} TND</dd>
-        <dt>Coût de revient</dt>
-        <dd>{{ p.nombre(r.coutParL, 2) }} TND/L</dd>
+        <dt>{{ p.t('Huile obtenue') }}</dt>
+        <dd>{{ p.nombre(r.huileL) }} {{ p.t('L') }}</dd>
+        <dt>{{ p.t('Chiffre d’affaires') }}</dt>
+        <dd>{{ p.nombre(r.chiffreAffaires) }} {{ p.t('TND') }}</dd>
+        <dt>{{ p.t('Coûts totaux') }}</dt>
+        <dd>{{ p.nombre(r.coutTotal) }} {{ p.t('TND') }}</dd>
+        <dt>{{ p.t('Coût de revient') }}</dt>
+        <dd>{{ p.nombre(r.coutParL, 2) }} {{ p.t('TND/L') }}</dd>
       </dl>
       <app-alert
         [tone]="r.benefice >= 0 ? 'ok' : 'danger'"
@@ -239,8 +249,11 @@
         title="Prix minimum pour ne pas perdre d’argent"
         [stacked]="true"
       >
-        {{ p.nombre(r.coutParL, 2) }} TND/L. En dessous, chaque litre vendu coûte plus qu’il ne
-        rapporte.
+        {{
+          p.t('{n} TND/L. En dessous, chaque litre vendu coûte plus qu’il ne rapporte.', {
+            n: p.nombre(r.coutParL, 2),
+          })
+        }}
       </app-alert>
     }
   </section>
@@ -250,29 +263,37 @@
   <section class="card card-flush mt-section" aria-labelledby="t-scen">
     <div class="card-head">
       <div>
-        <h2 id="t-scen">Et si le prix change ?</h2>
-        <p>Bénéfice selon le prix de vente, à coûts identiques</p>
+        <h2 id="t-scen">{{ p.t('Et si le prix change ?') }}</h2>
+        <p>{{ p.t('Bénéfice selon le prix de vente, à coûts identiques') }}</p>
       </div>
       <a routerLink="/marche" class="btn btn-ghost btn-sm"
-        >Voir les offres du marché<app-icon name="chevron-fin"
+        >{{ p.t('Voir les offres du marché') }}<app-icon name="chevron-fin"
       /></a>
     </div>
     <div class="table-wrap card-body">
       <table class="table">
         <thead>
           <tr>
-            <th scope="col">Variation du prix</th>
-            <th scope="col" class="t-num">Prix de vente</th>
-            <th scope="col" class="t-num">Bénéfice</th>
+            <th scope="col">{{ p.t('Variation du prix') }}</th>
+            <th scope="col" class="t-num">{{ p.t('Prix de vente') }}</th>
+            <th scope="col" class="t-num">{{ p.t('Bénéfice') }}</th>
           </tr>
         </thead>
         <tbody>
           @for (s of resultat().scenarios; track s.pct) {
             <tr [class.actuel]="s.pct === 0">
-              <td data-label="Variation du prix" class="t-main">{{ variation(s.pct) }}</td>
-              <td data-label="Prix de vente" class="t-num">{{ p.nombre(s.prix, 2) }} TND/L</td>
-              <td data-label="Bénéfice" class="t-num strong" [class.negatif]="s.benefice < 0">
-                {{ p.nombre(s.benefice) }} TND
+              <td [attr.data-label]="p.t('Variation du prix')" class="t-main">
+                {{ variation(s.pct) }}
+              </td>
+              <td [attr.data-label]="p.t('Prix de vente')" class="t-num">
+                {{ p.nombre(s.prix, 2) }} {{ p.t('TND/L') }}
+              </td>
+              <td
+                [attr.data-label]="p.t('Bénéfice')"
+                class="t-num strong"
+                [class.negatif]="s.benefice < 0"
+              >
+                {{ p.nombre(s.benefice) }} {{ p.t('TND') }}
               </td>
             </tr>
           }
@@ -283,6 +304,9 @@
 }
 
 <p class="note fin">
-  <app-icon name="info" />Estimation indicative : les coûts réels dépendent du moulin, de la
-  main-d’œuvre et de la qualité finale de l’huile.
+  <app-icon name="info" />{{
+    p.t(
+      'Estimation indicative : les coûts réels dépendent du moulin, de la main-d’œuvre et de la qualité finale de l’huile.'
+    )
+  }}
 </p>

@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from './icon';
 
 @Component({
+  // title est une entrée du composant : sans ceci, le texte français resterait en infobulle native.
+  host: { '[attr.title]': 'null' },
   selector: 'app-empty',
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,9 +23,9 @@ import { Icon } from './icon';
         </svg>
         <span class="pastille"><app-icon [name]="icon()" /></span>
       </div>
-      <h3>{{ title() }}</h3>
+      <h3>{{ p.t(title()) }}</h3>
       @if (text()) {
-        <p>{{ text() }}</p>
+        <p>{{ p.t(text()) }}</p>
       }
       <div class="cta"><ng-content /></div>
     </div>
@@ -109,6 +112,7 @@ import { Icon } from './icon';
   `,
 })
 export class EmptyState {
+  readonly p = inject(PrefsService);
   readonly title = input.required<string>();
   readonly text = input('');
   readonly icon = input('olive');

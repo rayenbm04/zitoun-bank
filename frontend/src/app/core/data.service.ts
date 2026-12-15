@@ -3,6 +3,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { AuthService } from './auth.service';
 import { API_URL } from './config';
+import { PrefsService } from './prefs.service';
 import {
   Mouvement,
   Offre,
@@ -57,6 +58,7 @@ export interface Alerte {
 export class DataService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly p = inject(PrefsService);
 
   readonly chargement = signal(true);
   readonly erreurChargement = signal(false);
@@ -241,7 +243,7 @@ export class DataService {
         produit: 'huile',
         type: 'entree',
         quantite: p.huileL,
-        libelle: 'Pressage ' + p.qualite.toLowerCase(),
+        libelle: this.p.t('Pressage {q}', { q: p.qualite.toLowerCase() }),
         detail: p.moulin,
       });
     }
@@ -252,7 +254,7 @@ export class DataService {
         produit: 'huile',
         type: 'sortie',
         quantite: v.quantiteL,
-        libelle: 'Vente ' + v.qualite.toLowerCase(),
+        libelle: this.p.t('Vente {q}', { q: v.qualite.toLowerCase() }),
         detail: v.acheteur,
       });
     }
@@ -322,7 +324,7 @@ export class DataService {
         icone: 'horloge',
         titre: 'al.olives',
         texte: 'al.olives.txt',
-        vars: { v: this.stockOlivesKg().toLocaleString('fr-FR') },
+        vars: { v: this.p.nombre(this.stockOlivesKg()) },
         lien: '/production',
         action: 'db.saisir',
       });
@@ -354,7 +356,7 @@ export class DataService {
   });
 
   nomParcelle(id: number | null): string {
-    return this.parcelles().find((p) => p.id === id)?.nom ?? 'Parcelle supprimée';
+    return this.parcelles().find((p) => p.id === id)?.nom ?? this.p.t('Parcelle supprimée');
   }
 
   async enregistrerParcelle(p: Omit<Parcelle, 'id'>, id?: number): Promise<string | null> {
@@ -438,7 +440,9 @@ export class DataService {
 
   async ajouterPressage(p: Omit<Pressage, 'id'>): Promise<string | null> {
     if (p.olivesKg > this.stockOlivesKg()) {
-      return `Stock d’olives insuffisant : ${this.stockOlivesKg().toLocaleString('fr-FR')} kg disponibles.`;
+      return this.p.t('Stock d’olives insuffisant : {n} kg disponibles.', {
+        n: this.p.nombre(this.stockOlivesKg()),
+      });
     }
     try {
       const enregistre = await firstValueFrom(this.http.post<Pressage>(`${API_URL}/pressages`, p));
@@ -452,7 +456,10 @@ export class DataService {
   async ajouterVente(v: Omit<Vente, 'id' | 'statut'>): Promise<string | null> {
     const dispo = this.stockParQualite()[v.qualite];
     if (v.quantiteL > dispo) {
-      return `Stock insuffisant : ${dispo.toLocaleString('fr-FR')} L d’huile ${v.qualite.toLowerCase()} disponibles.`;
+      return this.p.t('Stock insuffisant : {n} L d’huile {q} disponibles.', {
+        n: this.p.nombre(dispo),
+        q: v.qualite.toLowerCase(),
+      });
     }
     try {
       const enregistree = await firstValueFrom(this.http.post<Vente>(`${API_URL}/ventes`, v));

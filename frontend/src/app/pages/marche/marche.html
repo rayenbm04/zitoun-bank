@@ -1,27 +1,30 @@
 <div class="page-head">
   <p>
-    Les offres des acheteurs du jour, comparées par qualité. Vendez en un clic : le formulaire de
-    vente s’ouvre déjà rempli.
+    {{
+      p.t(
+        'Les offres des acheteurs du jour, comparées par qualité. Vendez en un clic : le formulaire de vente s’ouvre déjà rempli.'
+      )
+    }}
   </p>
 </div>
 
-<div class="filtres card" role="search" aria-label="Filtrer les offres">
+<div class="filtres card" role="search" [attr.aria-label]="p.t('Filtrer les offres')">
   <div class="f">
-    <label for="f-region" class="field-label">Région</label>
+    <label for="f-region" class="field-label">{{ p.t('Région') }}</label>
     <select
       id="f-region"
       class="input"
       [value]="region()"
       (change)="region.set($any($event.target).value)"
     >
-      <option value="toutes">Toutes les régions</option>
+      <option value="toutes">{{ p.t('Toutes les régions') }}</option>
       @for (r of regions; track r) {
-        <option [value]="r">{{ r }}</option>
+        <option [value]="r">{{ p.t(r) }}</option>
       }
     </select>
   </div>
   <div class="f grow">
-    <span class="field-label" id="f-qualite">Qualité</span>
+    <span class="field-label" id="f-qualite">{{ p.t('Qualité') }}</span>
     <div class="chips" role="group" aria-labelledby="f-qualite">
       <button
         type="button"
@@ -29,7 +32,7 @@
         [attr.aria-pressed]="qualite() === 'toutes'"
         (click)="qualite.set('toutes')"
       >
-        Toutes
+        {{ p.t('Toutes') }}
       </button>
       @for (q of qualites; track q) {
         <button
@@ -38,16 +41,16 @@
           [attr.aria-pressed]="qualite() === q"
           (click)="qualite.set(q)"
         >
-          {{ q }}
+          {{ p.t(q) }}
         </button>
       }
     </div>
   </div>
   <div class="f">
-    <label for="f-tri" class="field-label">Trier par</label>
+    <label for="f-tri" class="field-label">{{ p.t('Trier par') }}</label>
     <select id="f-tri" class="input" [value]="tri()" (change)="tri.set($any($event.target).value)">
-      <option value="prix">Prix le plus élevé</option>
-      <option value="date">Offres les plus récentes</option>
+      <option value="prix">{{ p.t('Prix le plus élevé') }}</option>
+      <option value="date">{{ p.t('Offres les plus récentes') }}</option>
     </select>
   </div>
 </div>
@@ -61,32 +64,41 @@
   <div class="grid-main mt-section">
     <section class="meilleure" aria-labelledby="t-best">
       <div class="m-haut">
-        <span class="m-etiquette"><app-icon name="etoile" />Meilleure offre</span>
+        <span class="m-etiquette"><app-icon name="etoile" />{{ p.t('Meilleure offre') }}</span>
         <app-badge [valeur]="m.qualite" />
       </div>
       <h2 id="t-best">{{ m.acheteur }}</h2>
       <p class="m-qui">
-        <app-icon name="lieu" />{{ m.type }} à {{ m.region }}, jusqu’à
-        {{ p.nombre(m.quantiteMaxL) }} L
+        <app-icon name="lieu" />{{
+          p.t('{t} à {r}, jusqu’à {n} L', { t: m.type, r: m.region, n: p.nombre(m.quantiteMaxL) })
+        }}
       </p>
       <p class="m-prix">
-        <span class="num">{{ p.nombre(m.prixParL, 2) }}</span> TND/L
+        <span class="num">{{ p.nombre(m.prixParL, 2) }}</span> {{ p.t('TND/L') }}
       </p>
       <p class="m-ecart">
         @if (ecartMeilleure() > 0.5) {
-          <app-icon name="hausse" />{{ p.nombre(ecartMeilleure(), 0) }} % au-dessus du prix moyen
-          {{ m.qualite.toLowerCase() }}
+          <app-icon name="hausse" />{{
+            p.t('{e} % au-dessus du prix moyen {q}', {
+              e: p.nombre(ecartMeilleure(), 0),
+              q: m.qualite.toLowerCase(),
+            })
+          }}
         } @else {
-          Au prix moyen du marché pour cette qualité
+          {{ p.t('Au prix moyen du marché pour cette qualité') }}
         }
       </p>
       <div class="m-bas">
         <p>
           @if (gain().litres > 0) {
-            Avec vos {{ p.nombre(gain().litres) }} L disponibles :
-            <strong>{{ p.nombre(gain().montant, 0) }} TND</strong>
+            {{ p.t('Avec vos {n} L disponibles :', { n: p.nombre(gain().litres) }) }}
+            <strong>{{ p.nombre(gain().montant, 0) }} {{ p.t('TND') }}</strong>
           } @else {
-            Vous n’avez pas d’huile {{ m.qualite.toLowerCase() }} en stock pour cette offre.
+            {{
+              p.t('Vous n’avez pas d’huile {q} en stock pour cette offre.', {
+                q: m.qualite.toLowerCase(),
+              })
+            }}
           }
         </p>
         <a
@@ -96,7 +108,7 @@
           [attr.aria-disabled]="gain().litres <= 0 ? 'true' : null"
           [class.inactif]="gain().litres <= 0"
         >
-          Vendre à {{ m.acheteur }}
+          {{ p.t('Vendre à {a}', { a: m.acheteur }) }}
         </a>
       </div>
     </section>
@@ -104,14 +116,14 @@
     <section class="card" aria-labelledby="t-courbe">
       <div class="card-head">
         <div>
-          <h2 id="t-courbe">Prix moyen : {{ courbeQualite().toLowerCase() }}</h2>
-          <p>Six derniers mois, en TND par litre</p>
+          <h2 id="t-courbe">{{ p.t('Prix moyen : {q}', { q: courbeQualite().toLowerCase() }) }}</h2>
+          <p>{{ p.t('Six derniers mois, en TND par litre') }}</p>
         </div>
       </div>
       <app-line-chart
         [etiquettes]="mois()"
         [series]="series()"
-        [label]="'Prix moyen de l’huile ' + courbeQualite()"
+        [label]="p.t('Prix moyen de l’huile {q}', { q: courbeQualite().toLowerCase() })"
         unite="TND/L"
         [decimales]="2"
         [hauteur]="300"
@@ -123,8 +135,8 @@
 <section class="card card-flush mt-section" aria-labelledby="t-offres">
   <div class="card-head">
     <div>
-      <h2 id="t-offres">Offres des acheteurs</h2>
-      <p>{{ offres().length }} offres correspondent à vos filtres</p>
+      <h2 id="t-offres">{{ p.t('Offres des acheteurs') }}</h2>
+      <p>{{ p.t('{n} offres correspondent à vos filtres', { n: offres().length }) }}</p>
     </div>
   </div>
   <div class="card-body">
@@ -137,32 +149,38 @@
         <table class="table stack">
           <thead>
             <tr>
-              <th scope="col">Acheteur</th>
-              <th scope="col">Région</th>
-              <th scope="col">Qualité</th>
-              <th scope="col" class="t-num">Quantité max.</th>
-              <th scope="col" class="t-num">Prix</th>
-              <th scope="col" class="t-num">Écart</th>
-              <th scope="col" class="t-actions"><span class="sr-only">Action</span></th>
+              <th scope="col">{{ p.t('Acheteur') }}</th>
+              <th scope="col">{{ p.t('Région') }}</th>
+              <th scope="col">{{ p.t('Qualité') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Quantité max.') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Prix') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Écart') }}</th>
+              <th scope="col" class="t-actions">
+                <span class="sr-only">{{ p.t('Action') }}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             @for (o of offres(); track o.id) {
               <tr [class.is-best]="o.id === meilleure()?.id">
-                <td class="t-main" data-label="Acheteur">
+                <td class="t-main" [attr.data-label]="p.t('Acheteur')">
                   {{ o.acheteur }}
-                  <span class="t-sub">{{ o.type }}, offre du {{ p.date(o.date) }}</span>
+                  <span class="t-sub">{{
+                    p.t('{t}, offre du {d}', { t: o.type, d: p.date(o.date) })
+                  }}</span>
                 </td>
-                <td data-label="Région">{{ o.region }}</td>
-                <td data-label="Qualité"><app-badge [valeur]="o.qualite" /></td>
-                <td data-label="Quantité max." class="t-num">{{ p.nombre(o.quantiteMaxL) }} L</td>
-                <td data-label="Prix" class="t-num">
-                  <span class="price">{{ p.nombre(o.prixParL, 2) }} TND/L</span>
+                <td [attr.data-label]="p.t('Région')">{{ p.t(o.region) }}</td>
+                <td [attr.data-label]="p.t('Qualité')"><app-badge [valeur]="o.qualite" /></td>
+                <td [attr.data-label]="p.t('Quantité max.')" class="t-num">
+                  {{ p.nombre(o.quantiteMaxL) }} {{ p.t('L') }}
                 </td>
-                <td data-label="Écart" class="t-num">
+                <td [attr.data-label]="p.t('Prix')" class="t-num">
+                  <span class="price">{{ p.nombre(o.prixParL, 2) }} {{ p.t('TND/L') }}</span>
+                </td>
+                <td [attr.data-label]="p.t('Écart')" class="t-num">
                   @let e = ecart(o.prixParL, o.qualite);
                   @if (e > -0.5 && e < 0.5) {
-                    <span class="ecart nul">au prix moyen</span>
+                    <span class="ecart nul">{{ p.t('au prix moyen') }}</span>
                   } @else {
                     <span class="ecart" [class.neg]="e < 0">
                       <app-icon [name]="e < 0 ? 'baisse' : 'hausse'" />{{ e > 0 ? '+' : '−'
@@ -175,8 +193,8 @@
                     class="btn btn-outline btn-sm"
                     routerLink="/ventes"
                     [queryParams]="{ offre: o.id }"
-                    [attr.aria-label]="'Vendre à ' + o.acheteur"
-                    >Vendre</a
+                    [attr.aria-label]="p.t('Vendre à {a}', { a: o.acheteur })"
+                    >{{ p.t('Vendre') }}</a
                   >
                 </td>
               </tr>
@@ -185,8 +203,11 @@
         </table>
       </div>
       <p class="note" style="margin-top: 12px">
-        L’écart compare chaque prix à la moyenne des offres de la même qualité. Offres de
-        démonstration.
+        {{
+          p.t(
+            'L’écart compare chaque prix à la moyenne des offres de la même qualité. Offres de démonstration.'
+          )
+        }}
       </p>
     } @else {
       <app-empty
@@ -195,7 +216,7 @@
         icon="etiquette"
       >
         <button type="button" class="btn btn-outline" (click)="reinitialiser()">
-          Réinitialiser les filtres
+          {{ p.t('Réinitialiser les filtres') }}
         </button>
       </app-empty>
     }

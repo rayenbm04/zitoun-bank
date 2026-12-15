@@ -1,8 +1,12 @@
 <div class="page-head">
-  <p>Les stocks se mettent à jour à chaque récolte, pressage et vente. Rien à saisir ici.</p>
+  <p>
+    {{
+      p.t('Les stocks se mettent à jour à chaque récolte, pressage et vente. Rien à saisir ici.')
+    }}
+  </p>
 </div>
 
-<div class="tabs" role="tablist" aria-label="Type de stock">
+<div class="tabs" role="tablist" [attr.aria-label]="p.t('Type de stock')">
   @for (o of onglets; track o.id; let i = $index) {
     <button
       type="button"
@@ -15,7 +19,7 @@
       (click)="choisir(o.id)"
       (keydown)="clavier($event, i)"
     >
-      <app-icon [name]="o.icone" />{{ o.nom }}
+      <app-icon [name]="o.icone" />{{ p.t(o.nom) }}
     </button>
   }
 </div>
@@ -33,18 +37,20 @@
           <div class="tete">
             <span class="ic"><app-icon name="panier" /></span>
             <div>
-              <h2>Olives en attente du moulin</h2>
-              <p class="muted">Capacité de stockage : {{ p.nombre(capaciteOlives) }} kg</p>
+              <h2>{{ p.t('Olives en attente du moulin') }}</h2>
+              <p class="muted">
+                {{ p.t('Capacité de stockage : {n} kg', { n: p.nombre(capaciteOlives) }) }}
+              </p>
             </div>
           </div>
           <p class="valeur">
-            <span class="num">{{ p.nombre(data.stockOlivesKg()) }}</span> kg
+            <span class="num">{{ p.nombre(data.stockOlivesKg()) }}</span> {{ p.t('kg') }}
           </p>
           <div
             class="gauge"
             [class.mid]="data.stockOlivesKg() > seuilOlives"
             role="meter"
-            aria-label="Remplissage du stock d’olives"
+            [attr.aria-label]="p.t('Remplissage du stock d’olives')"
             [attr.aria-valuenow]="data.stockOlivesKg()"
             aria-valuemin="0"
             [attr.aria-valuemax]="capaciteOlives"
@@ -53,11 +59,15 @@
           </div>
           @if (data.stockOlivesKg() > seuilOlives) {
             <app-alert tone="warn" title="À presser rapidement" class="mt-bloc">
-              Plus de {{ p.nombre(seuilOlives) }} kg attendent. Une olive pressée dans les 48 heures
-              donne une huile de meilleure qualité.
-              <a slot="action" routerLink="/production" class="btn btn-outline btn-sm"
-                >Enregistrer un pressage</a
-              >
+              {{
+                p.t(
+                  'Plus de {n} kg attendent. Une olive pressée dans les 48 heures donne une huile de meilleure qualité.',
+                  { n: p.nombre(seuilOlives) }
+                )
+              }}
+              <a slot="action" routerLink="/production" class="btn btn-outline btn-sm">{{
+                p.t('Enregistrer un pressage')
+              }}</a>
             </app-alert>
           }
         </article>
@@ -67,10 +77,14 @@
       @if (qualitesBasses().length) {
         <app-alert
           tone="warn"
-          [title]="'Stock bas : huile ' + qualitesBasses().join(', ').toLowerCase()"
+          [title]="p.t('al.stockBas', { q: qualitesBassesTexte() })"
           class="mb-bloc"
         >
-          Sous le seuil de {{ seuilHuile }} L. Pensez-y avant d’accepter une nouvelle offre.
+          {{
+            p.t('Sous le seuil de {n} L. Pensez-y avant d’accepter une nouvelle offre.', {
+              n: seuilHuile,
+            })
+          }}
         </app-alert>
       }
       <div class="niveaux">
@@ -82,17 +96,19 @@
             <div class="tete">
               <app-badge [valeur]="q" />
               @if (data.stockParQualite()[q] < seuilHuile && q !== 'Ordinaire') {
-                <span class="etiquette-bas"><app-icon name="attention" />Stock bas</span>
+                <span class="etiquette-bas"
+                  ><app-icon name="attention" />{{ p.t('Stock bas') }}</span
+                >
               }
             </div>
             <p class="valeur">
-              <span class="num">{{ p.nombre(data.stockParQualite()[q]) }}</span> L
+              <span class="num">{{ p.nombre(data.stockParQualite()[q]) }}</span> {{ p.t('L') }}
             </p>
             <div
               class="gauge"
               [class.low]="data.stockParQualite()[q] < seuilHuile"
               role="meter"
-              [attr.aria-label]="'Stock d’huile ' + q"
+              [attr.aria-label]="p.t('Stock d’huile {q}', { q: q.toLowerCase() })"
               [attr.aria-valuenow]="data.stockParQualite()[q]"
               aria-valuemin="0"
               [attr.aria-valuemax]="capaciteHuile"
@@ -100,8 +116,12 @@
               <span [style.width.%]="pct(data.stockParQualite()[q], capaciteHuile)"></span>
             </div>
             <p class="note">
-              Seuil d’alerte : {{ seuilHuile }} L. Valeur estimée :
-              {{ p.nombre(data.stockParQualite()[q] * data.prixMoyen(q), 0) }} TND au prix moyen.
+              {{
+                p.t('Seuil d’alerte : {s} L. Valeur estimée : {v} TND au prix moyen.', {
+                  s: seuilHuile,
+                  v: p.nombre(data.stockParQualite()[q] * data.prixMoyen(q), 0),
+                })
+              }}
             </p>
           </article>
         }
@@ -112,24 +132,28 @@
         <article class="card niveau">
           <div class="tete">
             <span class="ic"><app-icon name="arbre" /></span>
-            <h2>Oliviers</h2>
+            <h2>{{ p.t('Oliviers') }}</h2>
           </div>
           <p class="valeur">
-            <span class="num">{{ p.nombre(data.totalOliviers()) }}</span> arbres
+            <span class="num">{{ p.nombre(data.totalOliviers()) }}</span> {{ p.t('arbres') }}
           </p>
           <p class="muted">
-            sur {{ p.nombre(data.superficieTotale(), 1) }} ha,
-            {{ data.parcelles().length }} parcelles
+            {{
+              p.t('sur {h} ha, {n} parcelles', {
+                h: p.nombre(data.superficieTotale(), 1),
+                n: data.parcelles().length,
+              })
+            }}
           </p>
         </article>
         @for (x of parVariete(); track x.v) {
           <article class="card niveau">
             <div class="tete">
               <span class="ic"><app-icon name="olive" /></span>
-              <h2>{{ x.v }}</h2>
+              <h2>{{ p.t(x.v) }}</h2>
             </div>
             <p class="valeur">
-              <span class="num">{{ p.nombre(x.n) }}</span> arbres
+              <span class="num">{{ p.nombre(x.n) }}</span> {{ p.t('arbres') }}
             </p>
             <div class="gauge">
               <span [style.width.%]="pct(x.n, data.totalOliviers() || 1)"></span>
@@ -144,21 +168,26 @@
     @if (onglet() !== 'oliviers') {
       <div class="card-head">
         <div>
-          <h2 id="t-mvt">Mouvements</h2>
+          <h2 id="t-mvt">{{ p.t('Mouvements') }}</h2>
           <p>
-            Entrées : {{ p.nombre(totaux().entree) }} {{ onglet() === 'olives' ? 'kg' : 'L' }},
-            sorties : {{ p.nombre(totaux().sortie) }} {{ onglet() === 'olives' ? 'kg' : 'L' }}
+            {{
+              p.t('Entrées : {e} {u}, sorties : {s} {u}', {
+                e: p.nombre(totaux().entree),
+                s: p.nombre(totaux().sortie),
+                u: onglet() === 'olives' ? 'kg' : 'L',
+              })
+            }}
           </p>
         </div>
         <div class="filtres">
-          <div class="chips" role="group" aria-label="Filtrer par sens">
+          <div class="chips" role="group" [attr.aria-label]="p.t('Filtrer par sens')">
             <button
               type="button"
               class="chip"
               [attr.aria-pressed]="sens() === 'tous'"
               (click)="sens.set('tous')"
             >
-              Tous
+              {{ p.t('Tous') }}
             </button>
             <button
               type="button"
@@ -166,7 +195,7 @@
               [attr.aria-pressed]="sens() === 'entree'"
               (click)="sens.set('entree')"
             >
-              <app-icon name="entree" />Entrées
+              <app-icon name="entree" />{{ p.t('Entrées') }}
             </button>
             <button
               type="button"
@@ -174,19 +203,19 @@
               [attr.aria-pressed]="sens() === 'sortie'"
               (click)="sens.set('sortie')"
             >
-              <app-icon name="sortie2" />Sorties
+              <app-icon name="sortie2" />{{ p.t('Sorties') }}
             </button>
           </div>
-          <label class="sr-only" for="periode">Période</label>
+          <label class="sr-only" for="periode">{{ p.t('Période') }}</label>
           <select
             id="periode"
             class="input periode"
             [value]="periode()"
             (change)="periode.set($any($event.target).value)"
           >
-            <option value="7">7 derniers jours</option>
-            <option value="30">30 derniers jours</option>
-            <option value="saison">Toute la saison</option>
+            <option value="7">{{ p.t('7 derniers jours') }}</option>
+            <option value="30">{{ p.t('30 derniers jours') }}</option>
+            <option value="saison">{{ p.t('Toute la saison') }}</option>
           </select>
         </div>
       </div>
@@ -196,25 +225,27 @@
             <table class="table stack">
               <thead>
                 <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Mouvement</th>
-                  <th scope="col">Sens</th>
-                  <th scope="col">Origine ou destination</th>
-                  <th scope="col" class="t-num">Quantité</th>
+                  <th scope="col">{{ p.t('Date') }}</th>
+                  <th scope="col">{{ p.t('Mouvement') }}</th>
+                  <th scope="col">{{ p.t('Sens') }}</th>
+                  <th scope="col">{{ p.t('Origine ou destination') }}</th>
+                  <th scope="col" class="t-num">{{ p.t('Quantité') }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (m of mouvements(); track m.id) {
                   <tr>
-                    <td data-label="Date" class="num">{{ p.date(m.date) }}</td>
-                    <td data-label="Mouvement" class="t-main">{{ m.libelle }}</td>
-                    <td data-label="Sens">
+                    <td [attr.data-label]="p.t('Date')" class="num">{{ p.date(m.date) }}</td>
+                    <td [attr.data-label]="p.t('Mouvement')" class="t-main">
+                      {{ p.t(m.libelle) }}
+                    </td>
+                    <td [attr.data-label]="p.t('Sens')">
                       <app-badge [valeur]="m.type === 'entree' ? 'Entrée' : 'Sortie'" />
                     </td>
-                    <td data-label="Origine ou destination">{{ m.detail }}</td>
-                    <td data-label="Quantité" class="t-num strong">
+                    <td [attr.data-label]="p.t('Origine ou destination')">{{ m.detail }}</td>
+                    <td [attr.data-label]="p.t('Quantité')" class="t-num strong">
                       {{ m.type === 'entree' ? '+' : '−' }}{{ p.nombre(m.quantite) }}
-                      {{ m.produit === 'olives' ? 'kg' : 'L' }}
+                      {{ p.t(m.produit === 'olives' ? 'kg' : 'L') }}
                     </td>
                   </tr>
                 }
@@ -232,39 +263,41 @@
               class="btn btn-outline"
               (click)="periode.set('saison'); sens.set('tous')"
             >
-              Voir toute la saison
+              {{ p.t('Voir toute la saison') }}
             </button>
           </app-empty>
         }
       </div>
     } @else {
       <div class="card-head">
-        <h2 id="t-mvt">Oliviers par parcelle</h2>
+        <h2 id="t-mvt">{{ p.t('Oliviers par parcelle') }}</h2>
         <a routerLink="/verger" class="btn btn-ghost btn-sm"
-          >Gérer le verger<app-icon name="chevron-fin"
+          >{{ p.t('Gérer le verger') }}<app-icon name="chevron-fin"
         /></a>
       </div>
       <div class="card-body">
         <table class="table stack">
           <thead>
             <tr>
-              <th scope="col">Parcelle</th>
-              <th scope="col">Variété</th>
-              <th scope="col" class="t-num">Oliviers</th>
-              <th scope="col" class="t-num">Densité</th>
-              <th scope="col">État</th>
+              <th scope="col">{{ p.t('Parcelle') }}</th>
+              <th scope="col">{{ p.t('Variété') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Oliviers') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Densité') }}</th>
+              <th scope="col">{{ p.t('État') }}</th>
             </tr>
           </thead>
           <tbody>
             @for (x of data.parcelles(); track x.id) {
               <tr>
-                <td data-label="Parcelle" class="t-main">{{ x.nom }}</td>
-                <td data-label="Variété">{{ x.variete }}</td>
-                <td data-label="Oliviers" class="t-num">{{ p.nombre(x.nbOliviers) }}</td>
-                <td data-label="Densité" class="t-num">
-                  {{ p.nombre(x.nbOliviers / x.superficieHa) }} / ha
+                <td [attr.data-label]="p.t('Parcelle')" class="t-main">{{ x.nom }}</td>
+                <td [attr.data-label]="p.t('Variété')">{{ p.t(x.variete) }}</td>
+                <td [attr.data-label]="p.t('Oliviers')" class="t-num">
+                  {{ p.nombre(x.nbOliviers) }}
                 </td>
-                <td data-label="État"><app-badge [valeur]="x.etat" /></td>
+                <td [attr.data-label]="p.t('Densité')" class="t-num">
+                  {{ p.nombre(x.nbOliviers / x.superficieHa) }} / {{ p.t('ha') }}
+                </td>
+                <td [attr.data-label]="p.t('État')"><app-badge [valeur]="x.etat" /></td>
               </tr>
             }
           </tbody>

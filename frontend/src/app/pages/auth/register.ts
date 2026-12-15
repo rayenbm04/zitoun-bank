@@ -10,6 +10,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
+import { PrefsService } from '../../core/prefs.service';
 import { REGIONS } from '../../core/models';
 import { Icon } from '../../shared/ui/icon';
 import { Alert } from '../../shared/ui/alert';
@@ -30,6 +31,7 @@ type Champ = 'prenom' | 'nom' | 'email' | 'telephone' | 'region' | 'password' | 
   styleUrl: './auth.css',
 })
 export class Register {
+  readonly p = inject(PrefsService);
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);

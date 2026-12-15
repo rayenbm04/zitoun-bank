@@ -106,7 +106,10 @@ export class Recoltes {
     }
     this.toast.afficher(
       'Récolte enregistrée',
-      `${this.p.nombre(Number(v.quantiteKg))} kg · ${this.data.nomParcelle(Number(v.parcelleId))}. Le stock d’olives est à jour.`,
+      this.p.t('{k} kg · {p}. Le stock d’olives est à jour.', {
+        k: this.p.nombre(Number(v.quantiteKg)),
+        p: this.data.nomParcelle(Number(v.parcelleId)),
+      }),
     );
     this.form.patchValue({ quantiteKg: null });
     this.form.controls.quantiteKg.markAsUntouched();

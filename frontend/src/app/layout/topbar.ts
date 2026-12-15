@@ -27,7 +27,7 @@ import { Logo } from '../shared/ui/brand';
       <a
         routerLink="/tableau-de-bord"
         class="logo-mobile"
-        aria-label="Zitoun Bank, tableau de bord"
+        [attr.aria-label]="prefs.t('Zitoun Bank, tableau de bord')"
       >
         <app-logo [compact]="true" />
       </a>

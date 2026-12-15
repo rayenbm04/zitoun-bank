@@ -61,23 +61,27 @@ export class Calendrier {
 
   readonly types = TYPES_TACHE;
   readonly saison = SAISON;
-  readonly joursSemaine = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  /** Nom complet et initiale ; le 1er janvier 2024 est un lundi. */
+  readonly joursSemaine = computed(() =>
+    Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(2024, 0, 1 + i);
+      return {
+        nom: this.p.dateTexte(d, { weekday: 'long' }),
+        lettre: this.p.dateTexte(d, { weekday: 'narrow' }),
+      };
+    }),
+  );
   readonly aujourdhui = new Date().toISOString().slice(0, 10);
   readonly moisCourant = new Date().getMonth();
-  readonly moisAnnee = [
-    'janvier',
-    'février',
-    'mars',
-    'avril',
-    'mai',
-    'juin',
-    'juillet',
-    'août',
-    'septembre',
-    'octobre',
-    'novembre',
-    'décembre',
-  ];
+  readonly moisAnnee = computed(() =>
+    Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(2024, i, 1);
+      return {
+        nom: this.p.dateTexte(d, { month: 'long' }),
+        lettre: this.p.dateTexte(d, { month: 'narrow' }),
+      };
+    }),
+  );
 
   readonly affiche = signal({ annee: new Date().getFullYear(), mois: new Date().getMonth() });
   readonly selection = signal(this.aujourdhui);
@@ -92,10 +96,7 @@ export class Calendrier {
 
   readonly titreMois = computed(() => {
     const { annee, mois } = this.affiche();
-    const nom = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(
-      new Date(annee, mois, 1),
-    );
-    return nom.charAt(0).toUpperCase() + nom.slice(1);
+    return this.p.dateTexte(new Date(annee, mois, 1), { month: 'long', year: 'numeric' });
   });
 
   readonly cases = computed<(Case | null)[]>(() => {
@@ -133,21 +134,19 @@ export class Calendrier {
   }
 
   dateLongue(iso: string): string {
-    const texte = new Intl.DateTimeFormat('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }).format(versDate(iso));
-    return texte.charAt(0).toUpperCase() + texte.slice(1);
+    return this.p.dateTexte(versDate(iso), { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
   libelleCase(c: Case): string {
     const n = c.taches.length;
-    return `${this.dateLongue(c.iso)}${n ? `, ${n} tâche${n > 1 ? 's' : ''}` : ''}`;
+    const date = this.dateLongue(c.iso);
+    return n ? this.p.t(n > 1 ? '{d}, {n} tâches' : '{d}, {n} tâche', { d: date, n }) : date;
   }
 
   parcelle(t: Tache): string {
-    return t.parcelleId === null ? 'Toutes les parcelles' : this.data.nomParcelle(t.parcelleId);
+    return t.parcelleId === null
+      ? this.p.t('Toutes les parcelles')
+      : this.data.nomParcelle(t.parcelleId);
   }
 
   changerMois(delta: number): void {
@@ -193,7 +192,7 @@ export class Calendrier {
       this.toast.afficher('Tâche non ajoutée', erreur, 'danger');
       return;
     }
-    this.toast.afficher('Tâche ajoutée', `${v.type} · ${this.dateLongue(v.date)}`);
+    this.toast.afficher('Tâche ajoutée', `${this.p.t(v.type)} ·  ${this.dateLongue(v.date)}`);
     const d = versDate(v.date);
     this.affiche.set({ annee: d.getFullYear(), mois: d.getMonth() });
     this.selection.set(v.date);
@@ -212,6 +211,6 @@ export class Calendrier {
       this.toast.afficher('Tâche non supprimée', erreur, 'danger');
       return;
     }
-    this.toast.afficher('Tâche supprimée', `${t.type} · ${this.dateLongue(t.date)}`);
+    this.toast.afficher('Tâche supprimée', `${this.p.t(t.type)} ·  ${this.dateLongue(t.date)}`);
   }
 }

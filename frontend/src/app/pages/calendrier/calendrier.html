@@ -1,7 +1,10 @@
 <div class="page-head">
   <p>
-    Planifiez les travaux de chaque parcelle et cochez-les une fois faits. Les tâches en retard
-    apparaissent aussi dans les alertes du tableau de bord.
+    {{
+      p.t(
+        'Planifiez les travaux de chaque parcelle et cochez-les une fois faits. Les tâches en retard apparaissent aussi dans les alertes du tableau de bord.'
+      )
+    }}
   </p>
 </div>
 
@@ -10,7 +13,7 @@
     <input type="checkbox" [id]="'tache-' + t.id" [checked]="t.faite" (change)="basculer(t)" />
     <label [for]="'tache-' + t.id">
       <span class="type"
-        ><i class="pastille" [class]="classe(t.type)" aria-hidden="true"></i>{{ t.type }}</span
+        ><i class="pastille" [class]="classe(t.type)" aria-hidden="true"></i>{{ p.t(t.type) }}</span
       >
       <span class="meta">
         @if (avecDate) {
@@ -26,7 +29,7 @@
       type="button"
       class="btn btn-ghost btn-icon btn-sm"
       (click)="supprimer(t)"
-      [attr.aria-label]="'Supprimer la tâche ' + t.type + ' du ' + p.date(t.date)"
+      [attr.aria-label]="p.t('Supprimer la tâche {t} du {d}', { t: t.type, d: p.date(t.date) })"
     >
       <app-icon name="corbeille" />
     </button>
@@ -39,13 +42,13 @@
       <h2 id="t-mois" aria-live="polite">{{ titreMois() }}</h2>
       <div class="nav-mois">
         <button type="button" class="btn btn-outline btn-sm" (click)="revenirAujourdhui()">
-          Aujourd’hui
+          {{ p.t('Aujourd’hui') }}
         </button>
         <button
           type="button"
           class="btn btn-ghost btn-icon btn-sm"
           (click)="changerMois(-1)"
-          aria-label="Mois précédent"
+          [attr.aria-label]="p.t('Mois précédent')"
         >
           <app-icon name="chevron-fin" class="precedent" />
         </button>
@@ -53,7 +56,7 @@
           type="button"
           class="btn btn-ghost btn-icon btn-sm"
           (click)="changerMois(1)"
-          aria-label="Mois suivant"
+          [attr.aria-label]="p.t('Mois suivant')"
         >
           <app-icon name="chevron-fin" />
         </button>
@@ -62,9 +65,9 @@
 
     <div class="grille">
       <div class="ligne-jours" aria-hidden="true">
-        @for (j of joursSemaine; track j) {
+        @for (j of joursSemaine(); track j.nom) {
           <span class="jour-sem"
-            ><abbr [title]="j">{{ j.charAt(0).toUpperCase() }}</abbr></span
+            ><abbr [title]="j.nom">{{ j.lettre }}</abbr></span
           >
         }
       </div>
@@ -95,9 +98,9 @@
       </div>
     </div>
 
-    <ul class="legende" aria-label="Légende">
+    <ul class="legende" [attr.aria-label]="p.t('Légende')">
       @for (t of types; track t) {
-        <li><i class="pastille" [class]="classe(t)" aria-hidden="true"></i>{{ t }}</li>
+        <li><i class="pastille" [class]="classe(t)" aria-hidden="true"></i>{{ p.t(t) }}</li>
       }
     </ul>
   </section>
@@ -115,16 +118,16 @@
         }
       </ul>
     } @else {
-      <p class="muted rien">Aucune tâche ce jour-là.</p>
+      <p class="muted rien">{{ p.t('Aucune tâche ce jour-là.') }}</p>
     }
 
     <form class="ajout" [formGroup]="form" (ngSubmit)="ajouter()" novalidate>
-      <h3>Ajouter une tâche</h3>
+      <h3>{{ p.t('Ajouter une tâche') }}</h3>
       <div class="form-grid">
         <app-field label="Travail" for="c-type">
           <select id="c-type" formControlName="type">
             @for (t of types; track t) {
-              <option [value]="t">{{ t }}</option>
+              <option [value]="t">{{ p.t(t) }}</option>
             }
           </select>
         </app-field>
@@ -133,7 +136,7 @@
         </app-field>
         <app-field label="Parcelle" for="c-parcelle" class="span-2">
           <select id="c-parcelle" formControlName="parcelleId">
-            <option [ngValue]="0">Toutes les parcelles</option>
+            <option [ngValue]="0">{{ p.t('Toutes les parcelles') }}</option>
             @for (x of data.parcelles(); track x.id) {
               <option [ngValue]="x.id">{{ x.nom }}</option>
             }
@@ -150,13 +153,13 @@
             id="c-note"
             formControlName="note"
             maxlength="80"
-            placeholder="Prévoir 4 ouvriers"
+            [placeholder]="p.t('Prévoir 4 ouvriers')"
             aria-describedby="c-note-msg"
           />
         </app-field>
       </div>
       <button type="submit" class="btn btn-secondary btn-block" [disabled]="envoi()">
-        <app-icon name="plus" />Ajouter la tâche
+        <app-icon name="plus" />{{ p.t('Ajouter la tâche') }}
       </button>
     </form>
   </section>
@@ -166,19 +169,19 @@
   <section class="card" aria-labelledby="t-afaire">
     <div class="card-head">
       <div>
-        <h2 id="t-afaire">À faire</h2>
-        <p>Tâches en retard et prévues dans les 30 prochains jours</p>
+        <h2 id="t-afaire">{{ p.t('À faire') }}</h2>
+        <p>{{ p.t('Tâches en retard et prévues dans les 30 prochains jours') }}</p>
       </div>
     </div>
     @if (enRetard().length) {
-      <h3 class="sous-titre retard"><app-icon name="attention" />En retard</h3>
+      <h3 class="sous-titre retard"><app-icon name="attention" />{{ p.t('En retard') }}</h3>
       <ul class="taches">
         @for (t of enRetard(); track t.id) {
           <ng-container *ngTemplateOutlet="ligneTache; context: { $implicit: t, avecDate: true }" />
         }
       </ul>
     }
-    <h3 class="sous-titre">À venir</h3>
+    <h3 class="sous-titre">{{ p.t('À venir') }}</h3>
     @if (aVenir().length) {
       <ul class="taches">
         @for (t of aVenir(); track t.id) {
@@ -197,21 +200,23 @@
   <section class="card card-flush" aria-labelledby="t-saison">
     <div class="card-head">
       <div>
-        <h2 id="t-saison">L’année de l’olivier</h2>
-        <p>Repères indicatifs pour la Tunisie ; le mois en cours est surligné</p>
+        <h2 id="t-saison">{{ p.t('L’année de l’olivier') }}</h2>
+        <p>{{ p.t('Repères indicatifs pour la Tunisie ; le mois en cours est surligné') }}</p>
       </div>
     </div>
     <div class="table-wrap saison-wrap">
       <table class="saison">
         <caption class="sr-only">
-          Mois conseillés pour chaque type de travail
+          {{
+            p.t('Mois conseillés pour chaque type de travail')
+          }}
         </caption>
         <thead>
           <tr>
-            <th scope="col">Travail</th>
-            @for (m of moisAnnee; track $index) {
+            <th scope="col">{{ p.t('Travail') }}</th>
+            @for (m of moisAnnee(); track $index) {
               <th scope="col" [class.courant]="$index === moisCourant">
-                <abbr [title]="m">{{ m.charAt(0).toUpperCase() }}</abbr>
+                <abbr [title]="m.nom">{{ m.lettre }}</abbr>
               </th>
             }
           </tr>
@@ -222,13 +227,14 @@
               <th scope="row">
                 <span class="type"
                   ><i class="pastille" [class]="classe(s.type)" aria-hidden="true"></i
-                  >{{ s.type }}</span
-                ><small>{{ s.detail }}</small>
+                  >{{ p.t(s.type) }}</span
+                ><small>{{ p.t(s.detail) }}</small>
               </th>
               @for (m of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track m) {
                 <td [class.courant]="m === moisCourant">
                   @if (s.mois.includes(m)) {
-                    <i class="barre" [class]="classe(s.type)"></i><span class="sr-only">oui</span>
+                    <i class="barre" [class]="classe(s.type)"></i
+                    ><span class="sr-only">{{ p.t('oui') }}</span>
                   }
                 </td>
               }

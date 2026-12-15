@@ -8,18 +8,16 @@
             routerLink="/meteo"
             class="meteo-mini"
             [attr.aria-label]="
-              'Météo à ' +
-              m.region +
-              ' : ' +
-              temps(m.maintenant.code).libelle +
-              ', ' +
-              arrondi(m.maintenant.temperature) +
-              ' °C'
+              p.t('Météo à {r} : {c}, {d} °C', {
+                r: m.region,
+                c: temps(m.maintenant.code).libelle,
+                d: arrondi(m.maintenant.temperature),
+              })
             "
           >
             <app-icon [name]="temps(m.maintenant.code).icone" /><span class="num"
-              >{{ arrondi(m.maintenant.temperature) }} °C</span
-            >{{ m.region }}
+              >{{ arrondi(m.maintenant.temperature) }} {{ p.t('°C') }}</span
+            >{{ p.t(m.region) }}
           </a>
         }
         <p class="date"><app-icon name="calendrier" />{{ aujourdhui() }}</p>
