@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from '../../shared/ui/icon';
 import { Alert } from '../../shared/ui/alert';
 import { Field } from '../../shared/ui/field';
@@ -16,6 +17,7 @@ import { Branche, Logo } from '../../shared/ui/brand';
   styleUrl: './auth.css',
 })
 export class Login {
+  readonly p = inject(PrefsService);
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);

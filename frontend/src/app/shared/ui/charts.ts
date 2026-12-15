@@ -9,6 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 
 function largeurSuivie(defaut: number) {
   const el = inject(ElementRef<HTMLElement>);
@@ -42,9 +43,6 @@ function graduations(min: number, max: number, n = 4): number[] {
   return res;
 }
 
-const fmt = (v: number, d: number) =>
-  new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
-
 @Component({
   selector: 'app-line-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +51,7 @@ const fmt = (v: number, d: number) =>
       <svg
         [attr.viewBox]="'0 0 ' + W + ' ' + H"
         role="img"
-        [attr.aria-label]="label()"
+        [attr.aria-label]="p.t(label())"
         dir="ltr"
         [class.anime]="anime()"
         (mouseleave)="survol.set(null)"
@@ -140,11 +138,11 @@ const fmt = (v: number, d: number) =>
       <table class="sr-only">
         <caption>
           {{
-            label()
+            p.t(label())
           }}
         </caption>
         <tr>
-          <th>Période</th>
+          <th>{{ p.t('Période') }}</th>
           @for (s of series(); track s.nom) {
             <th>{{ s.nom }}</th>
           }
@@ -153,7 +151,7 @@ const fmt = (v: number, d: number) =>
           <tr>
             <td>{{ l }}</td>
             @for (s of series(); track s.nom) {
-              <td>{{ fmtV(s.valeurs[i]) }} {{ unite() }}</td>
+              <td>{{ fmtV(s.valeurs[i]) }} {{ p.t(unite()) }}</td>
             }
           </tr>
         }
@@ -299,6 +297,7 @@ const fmt = (v: number, d: number) =>
   `,
 })
 export class LineChart {
+  readonly p = inject(PrefsService);
   private static n = 0;
   readonly gid = `lc-grad-${++LineChart.n}`;
 
@@ -350,11 +349,11 @@ export class LineChart {
   }
 
   fmtV(v: number): string {
-    return fmt(v, this.decimales());
+    return this.p.nombre(v, this.decimales());
   }
 
   readonly grille = computed(() =>
-    this.bornes().g.map((v) => ({ v, y: this.y(v), txt: fmt(v, v % 1 ? 1 : 0) })),
+    this.bornes().g.map((v) => ({ v, y: this.y(v), txt: this.p.nombre(v, v % 1 ? 1 : 0) })),
   );
 
   /** Une courbe par série ; une série sans valeur est ignorée (pas de point à tracer). */
@@ -390,7 +389,11 @@ export class LineChart {
     const s = this.series()[0];
     if (!t || !s?.valeurs.length || this.survol() !== null) return null;
     const p = t.points.at(-1)!;
-    return { x: Math.min(p.x, this.W - 40), y: p.y, txt: fmt(s.valeurs.at(-1)!, this.decimales()) };
+    return {
+      x: Math.min(p.x, this.W - 40),
+      y: p.y,
+      txt: this.p.nombre(s.valeurs.at(-1)!, this.decimales()),
+    };
   });
 
   readonly bulleX = computed(() => {
@@ -405,7 +408,12 @@ export class LineChart {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure>
-      <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" role="img" [attr.aria-label]="label()" dir="ltr">
+      <svg
+        [attr.viewBox]="'0 0 ' + W + ' ' + H"
+        role="img"
+        [attr.aria-label]="p.t(label())"
+        dir="ltr"
+      >
         @for (g of grille(); track g.v) {
           <line [attr.x1]="PG" [attr.x2]="W - 8" [attr.y1]="g.y" [attr.y2]="g.y" class="grid" />
           <text [attr.x]="PG - 10" [attr.y]="g.y + 4" text-anchor="end" class="axe">
@@ -422,7 +430,7 @@ export class LineChart {
             [class.max]="b.max"
             class="barre"
           >
-            <title>{{ b.label }} : {{ b.txt }} {{ unite() }}</title>
+            <title>{{ b.label }} : {{ b.txt }} {{ p.t(unite()) }}</title>
           </rect>
           <text [attr.x]="b.x + b.w / 2" [attr.y]="b.y - 10" text-anchor="middle" class="val">
             {{ b.txt }}
@@ -435,13 +443,13 @@ export class LineChart {
       <table class="sr-only">
         <caption>
           {{
-            label()
+            p.t(label())
           }}
         </caption>
         @for (b of barres(); track b.label) {
           <tr>
             <th>{{ b.label }}</th>
-            <td>{{ b.txt }} {{ unite() }}</td>
+            <td>{{ b.txt }} {{ p.t(unite()) }}</td>
           </tr>
         }
       </table>
@@ -487,6 +495,7 @@ export class LineChart {
   `,
 })
 export class BarChart {
+  readonly p = inject(PrefsService);
   readonly donnees = input.required<{ label: string; valeur: number }[]>();
   readonly label = input('Histogramme');
   readonly unite = input('');
@@ -510,7 +519,9 @@ export class BarChart {
     return this.PH + (1 - v / this.max().top) * (this.H - this.PH - this.PB);
   }
 
-  readonly grille = computed(() => this.max().g.map((v) => ({ v, y: this.y(v), txt: fmt(v, 0) })));
+  readonly grille = computed(() =>
+    this.max().g.map((v) => ({ v, y: this.y(v), txt: this.p.nombre(v, 0) })),
+  );
 
   readonly barres = computed(() => {
     const d = this.donnees();
@@ -519,7 +530,7 @@ export class BarChart {
     const w = Math.min(84, pas * 0.56);
     return d.map((b, i) => ({
       label: b.label,
-      txt: fmt(b.valeur, 0),
+      txt: this.p.nombre(b.valeur, 0),
       x: this.PG + i * pas + (pas - w) / 2,
       w,
       y: this.y(b.valeur),

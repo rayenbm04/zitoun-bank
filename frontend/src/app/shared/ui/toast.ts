@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Injectable, inject, signal } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from './icon';
 
 export interface Toast {
@@ -34,16 +35,16 @@ export class ToastService {
         <div class="toast" [class]="'toast t-' + t.ton" animate.leave="sortie">
           <app-icon [name]="t.ton === 'ok' ? 'succes' : t.ton === 'danger' ? 'erreur' : 'info'" />
           <div class="txt">
-            <strong>{{ t.titre }}</strong>
+            <strong>{{ p.t(t.titre) }}</strong>
             @if (t.texte) {
-              <span>{{ t.texte }}</span>
+              <span>{{ p.t(t.texte) }}</span>
             }
           </div>
           <button
             type="button"
             class="x"
             (click)="service.fermer(t.id)"
-            aria-label="Fermer le message"
+            [attr.aria-label]="p.t('Fermer le message')"
           >
             <app-icon name="fermer" />
           </button>
@@ -147,5 +148,6 @@ export class ToastService {
   `,
 })
 export class Toasts {
+  readonly p = inject(PrefsService);
   readonly service = inject(ToastService);
 }

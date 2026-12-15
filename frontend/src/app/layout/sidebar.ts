@@ -45,7 +45,7 @@ type Largeur = 'mobile' | 'tablette' | 'bureau';
         <a
           routerLink="/tableau-de-bord"
           class="logo-lien"
-          aria-label="Zitoun Bank, tableau de bord"
+          [attr.aria-label]="prefs.t('Zitoun Bank, tableau de bord')"
           (click)="fermer.emit()"
         >
           <app-logo [inverse]="true" />

@@ -152,11 +152,14 @@ export class Simulateur {
     const [min, max] = LIMITES[champ];
     return c.hasError('required')
       ? 'Champ obligatoire.'
-      : `Entre ${this.p.nombre(min, min < 1 ? 1 : 0)} et ${this.p.nombre(max)}.`;
+      : this.p.t('Entre {a} et {b}.', {
+          a: this.p.nombre(min, min < 1 ? 1 : 0),
+          b: this.p.nombre(max),
+        });
   }
 
   variation(pct: number): string {
-    if (pct === 0) return 'Prix saisi';
+    if (pct === 0) return this.p.t('Prix saisi');
     return `${pct > 0 ? '+' : '−'}${Math.abs(pct)} %`;
   }
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from '../../shared/ui/icon';
 import { Field } from '../../shared/ui/field';
 import { Branche, Logo } from '../../shared/ui/brand';
@@ -15,17 +16,28 @@ import { Branche, Logo } from '../../shared/ui/brand';
     <app-branche class="deco" />
 
     <header class="entete">
-      <a routerLink="/" aria-label="Zitoun Bank, accueil"><app-logo /></a>
-      <a routerLink="/connexion" class="retour"><app-icon name="retour" />Connexion</a>
+      <a routerLink="/" [attr.aria-label]="p.t('Zitoun Bank, accueil')"><app-logo /></a>
+      <a routerLink="/connexion" class="retour"><app-icon name="retour" />{{ p.t('Connexion') }}</a>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        [attr.lang]="p.langue() === 'fr' ? 'ar' : 'fr'"
+        (click)="p.basculerLangue()"
+      >
+        {{ p.langue() === 'fr' ? 'العربية' : 'Français' }}
+      </button>
     </header>
 
     <main class="zone">
       <section class="carte" aria-labelledby="titre" aria-live="polite">
         @if (!envoyeA()) {
-          <h1 id="titre">Mot de passe oublié</h1>
+          <h1 id="titre">{{ p.t('Mot de passe oublié') }}</h1>
           <p class="sous">
-            Indiquez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un
-            nouveau mot de passe.
+            {{
+              p.t(
+                'Indiquez l’adresse e-mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.'
+              )
+            }}
           </p>
 
           <form [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
@@ -47,28 +59,36 @@ import { Branche, Logo } from '../../shared/ui/brand';
               [attr.aria-busy]="loading()"
             >
               @if (loading()) {
-                <span class="spinner" aria-hidden="true"></span> Envoi en cours…
+                <span class="spinner" aria-hidden="true"></span> {{ p.t('Envoi en cours…') }}
               } @else {
-                Envoyer le lien
+                {{ p.t('Envoyer le lien') }}
               }
             </button>
           </form>
-          <p class="bascule"><a routerLink="/connexion">Retour à la connexion</a></p>
+          <p class="bascule">
+            <a routerLink="/connexion">{{ p.t('Retour à la connexion') }}</a>
+          </p>
         } @else {
           <div class="succes">
             <span class="rond"><app-icon name="mail" /></span>
-            <h1 id="titre">Vérifiez votre boîte mail</h1>
+            <h1 id="titre">{{ p.t('Vérifiez votre boîte mail') }}</h1>
             <p>
-              Si un compte existe pour <strong class="strong">{{ envoyeA() }}</strong
-              >, un lien de réinitialisation vient d’être envoyé. Il reste valable 30 minutes.
+              {{ p.t('Si un compte existe pour') }} <strong class="strong">{{ envoyeA() }}</strong
+              >{{
+                p.t(
+                  ', un lien de réinitialisation vient d’être envoyé. Il reste valable 30 minutes.'
+                )
+              }}
             </p>
             <p class="note">
-              Rien reçu ? Regardez dans les courriers indésirables, ou
+              {{ p.t('Rien reçu ? Regardez dans les courriers indésirables, ou') }}
               <button type="button" class="lien" (click)="envoyeA.set(null)">
-                essayez une autre adresse</button
+                {{ p.t('essayez une autre adresse') }}</button
               >.
             </p>
-            <a routerLink="/connexion" class="btn btn-secondary">Retour à la connexion</a>
+            <a routerLink="/connexion" class="btn btn-secondary">{{
+              p.t('Retour à la connexion')
+            }}</a>
           </div>
         }
       </section>
@@ -88,6 +108,7 @@ import { Branche, Logo } from '../../shared/ui/brand';
   `,
 })
 export class Forgot {
+  readonly p = inject(PrefsService);
   private fb = inject(FormBuilder);
   readonly loading = signal(false);
   readonly envoyeA = signal<string | null>(null);

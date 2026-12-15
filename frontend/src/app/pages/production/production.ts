@@ -65,7 +65,7 @@ export class Production {
   readonly etiquettes = computed(() => this.chrono().map((x) => this.p.date(x.date).slice(0, 5)));
   readonly series = computed<Serie[]>(() => [
     {
-      nom: 'Rendement',
+      nom: this.p.t('Rendement'),
       couleur: 'or',
       valeurs: this.chrono().map((x) => +this.data.rendement(x.olivesKg, x.huileL).toFixed(1)),
     },
@@ -103,7 +103,10 @@ export class Production {
     }
     this.toast.afficher(
       'Pressage enregistré',
-      `${this.p.nombre(Number(v.huileL))} L d’huile ${v.qualite.toLowerCase()} ajoutés au stock.`,
+      this.p.t('{n} L d’huile {q} ajoutés au stock.', {
+        n: this.p.nombre(Number(v.huileL)),
+        q: v.qualite.toLowerCase(),
+      }),
     );
     this.form.patchValue({ olivesKg: null, huileL: null });
     this.form.controls.olivesKg.markAsUntouched();

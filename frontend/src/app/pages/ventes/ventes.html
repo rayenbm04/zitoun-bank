@@ -1,13 +1,13 @@
 <div class="page-head">
-  <p>Chaque vente validée baisse aussitôt le stock d’huile de la qualité vendue.</p>
+  <p>{{ p.t('Chaque vente validée baisse aussitôt le stock d’huile de la qualité vendue.') }}</p>
 </div>
 
-<section class="kpi-grid cols-3" aria-label="Chiffres des ventes">
+<section class="kpi-grid cols-3" [attr.aria-label]="p.t('Chiffres des ventes')">
   <app-kpi
     label="Revenus de la saison"
     [value]="p.nombre(data.revenus())"
     unit="TND"
-    [hint]="data.ventes().length + ' ventes'"
+    [hint]="p.t('db.ventes.hint', { n: data.ventes().length })"
     icon="billet"
     [featured]="true"
     [loading]="data.chargement()"
@@ -31,26 +31,33 @@
 </section>
 
 <section class="card vente mt-section" aria-labelledby="t-form">
-  <div class="card-head"><h2 id="t-form">Nouvelle vente</h2></div>
+  <div class="card-head">
+    <h2 id="t-form">{{ p.t('Nouvelle vente') }}</h2>
+  </div>
 
   @if (offreChoisie(); as o) {
     <app-alert
       tone="info"
       icon="etiquette"
-      [title]="'Offre de ' + o.acheteur + ' pré-remplie'"
+      [title]="p.t('Offre de {a} pré-remplie', { a: o.acheteur })"
       [stacked]="true"
       style="margin-bottom: 20px"
     >
-      {{ o.qualite }} à {{ p.nombre(o.prixParL, 2) }} TND/L, jusqu’à
-      {{ p.nombre(o.quantiteMaxL) }} L. Vérifiez la quantité puis validez.
+      {{
+        p.t('{q} à {p} TND/L, jusqu’à {n} L. Vérifiez la quantité puis validez.', {
+          q: o.qualite,
+          p: p.nombre(o.prixParL, 2),
+          n: p.nombre(o.quantiteMaxL),
+        })
+      }}
       <button slot="action" type="button" class="btn btn-ghost btn-sm" (click)="oublierOffre()">
-        <app-icon name="fermer" />Effacer
+        <app-icon name="fermer" />{{ p.t('Effacer') }}
       </button>
     </app-alert>
   }
   @if (erreurStock()) {
     <app-alert tone="danger" title="Vente non enregistrée" class="mb-bloc">{{
-      erreurStock()
+      p.t(erreurStock())
     }}</app-alert>
   }
 
@@ -61,7 +68,7 @@
           id="v-ach"
           formControlName="acheteur"
           list="acheteurs"
-          placeholder="Nom de l’acheteur"
+          [placeholder]="p.t('Nom de l’acheteur')"
           aria-describedby="v-ach-msg"
         />
         <datalist id="acheteurs">
@@ -70,10 +77,14 @@
           }
         </datalist>
       </app-field>
-      <app-field label="Qualité" for="v-qualite" [hint]="p.nombre(dispo()) + ' L disponibles'">
+      <app-field
+        label="Qualité"
+        for="v-qualite"
+        [hint]="p.t('{n} L disponibles', { n: p.nombre(dispo()) })"
+      >
         <select id="v-qualite" formControlName="qualite" aria-describedby="v-qualite-msg">
           @for (q of qualites; track q) {
-            <option [value]="q">{{ q }}</option>
+            <option [value]="q">{{ p.t(q) }}</option>
           }
         </select>
       </app-field>
@@ -87,7 +98,7 @@
             inputmode="numeric"
             aria-describedby="v-qte-msg"
           />
-          <span class="affix">L</span>
+          <span class="affix">{{ p.t('L') }}</span>
         </div>
       </app-field>
       <app-field label="Prix par litre" for="v-prix" [error]="erreur('prixParL')">
@@ -101,7 +112,7 @@
             inputmode="decimal"
             aria-describedby="v-prix-msg"
           />
-          <span class="affix">TND</span>
+          <span class="affix">{{ p.t('TND') }}</span>
         </div>
       </app-field>
       <app-field label="Date" for="v-date">
@@ -110,16 +121,16 @@
     </div>
 
     <aside class="recap" aria-live="polite">
-      <span class="r-label">Total de la vente</span>
+      <span class="r-label">{{ p.t('Total de la vente') }}</span>
       <span class="r-total"
-        ><span class="num">{{ p.nombre(total(), 2) }}</span> TND</span
+        ><span class="num">{{ p.nombre(total(), 2) }}</span> {{ p.t('TND') }}</span
       >
       <span class="r-detail"
-        >{{ p.nombre(valeurs().quantiteL || 0) }} L ×
-        {{ p.nombre(valeurs().prixParL || 0, 2) }} TND</span
+        >{{ p.nombre(valeurs().quantiteL || 0) }} {{ p.t('L') }} ×
+        {{ p.nombre(valeurs().prixParL || 0, 2) }} {{ p.t('TND') }}</span
       >
       <button type="submit" class="btn btn-primary btn-block" [disabled]="depasse() || envoi()">
-        Valider la vente
+        {{ p.t('Valider la vente') }}
       </button>
     </aside>
   </form>
@@ -127,15 +138,15 @@
 
 <section class="card card-flush mt-section" aria-labelledby="t-hist">
   <div class="card-head">
-    <h2 id="t-hist">Historique des ventes</h2>
-    <div class="chips" role="group" aria-label="Filtrer par statut">
+    <h2 id="t-hist">{{ p.t('Historique des ventes') }}</h2>
+    <div class="chips" role="group" [attr.aria-label]="p.t('Filtrer par statut')">
       <button
         type="button"
         class="chip"
         [attr.aria-pressed]="filtre() === 'toutes'"
         (click)="filtre.set('toutes')"
       >
-        Toutes
+        {{ p.t('Toutes') }}
       </button>
       <button
         type="button"
@@ -143,7 +154,7 @@
         [attr.aria-pressed]="filtre() === 'En attente'"
         (click)="filtre.set('En attente')"
       >
-        En attente
+        {{ p.t('En attente') }}
       </button>
       <button
         type="button"
@@ -151,7 +162,7 @@
         [attr.aria-pressed]="filtre() === 'Livrée'"
         (click)="filtre.set('Livrée')"
       >
-        Livrées
+        {{ p.t('Livrées') }}
       </button>
       <button
         type="button"
@@ -159,7 +170,7 @@
         [attr.aria-pressed]="filtre() === 'Payée'"
         (click)="filtre.set('Payée')"
       >
-        Payées
+        {{ p.t('Payées') }}
       </button>
     </div>
   </div>
@@ -169,27 +180,31 @@
         <table class="table stack">
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Acheteur</th>
-              <th scope="col">Qualité</th>
-              <th scope="col" class="t-num">Quantité</th>
-              <th scope="col" class="t-num">Prix</th>
-              <th scope="col" class="t-num">Montant</th>
-              <th scope="col">Statut</th>
+              <th scope="col">{{ p.t('Date') }}</th>
+              <th scope="col">{{ p.t('Acheteur') }}</th>
+              <th scope="col">{{ p.t('Qualité') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Quantité') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Prix') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Montant') }}</th>
+              <th scope="col">{{ p.t('Statut') }}</th>
             </tr>
           </thead>
           <tbody>
             @for (v of historique(); track v.id) {
               <tr>
-                <td data-label="Date" class="num">{{ p.date(v.date) }}</td>
-                <td data-label="Acheteur" class="t-main">{{ v.acheteur }}</td>
-                <td data-label="Qualité"><app-badge [valeur]="v.qualite" /></td>
-                <td data-label="Quantité" class="t-num">{{ p.nombre(v.quantiteL) }} L</td>
-                <td data-label="Prix" class="t-num">{{ p.nombre(v.prixParL, 2) }} TND/L</td>
-                <td data-label="Montant" class="t-num strong">
-                  {{ p.nombre(v.quantiteL * v.prixParL, 2) }} TND
+                <td [attr.data-label]="p.t('Date')" class="num">{{ p.date(v.date) }}</td>
+                <td [attr.data-label]="p.t('Acheteur')" class="t-main">{{ v.acheteur }}</td>
+                <td [attr.data-label]="p.t('Qualité')"><app-badge [valeur]="v.qualite" /></td>
+                <td [attr.data-label]="p.t('Quantité')" class="t-num">
+                  {{ p.nombre(v.quantiteL) }} {{ p.t('L') }}
                 </td>
-                <td data-label="Statut">
+                <td [attr.data-label]="p.t('Prix')" class="t-num">
+                  {{ p.nombre(v.prixParL, 2) }} {{ p.t('TND/L') }}
+                </td>
+                <td [attr.data-label]="p.t('Montant')" class="t-num strong">
+                  {{ p.nombre(v.quantiteL * v.prixParL, 2) }} {{ p.t('TND') }}
+                </td>
+                <td [attr.data-label]="p.t('Statut')">
                   <div class="statut">
                     <app-badge [valeur]="v.statut" />
                     @if (suivant(v.statut); as prochain) {
@@ -198,11 +213,14 @@
                         class="btn btn-ghost btn-sm"
                         [disabled]="statutEnCours() === v.id"
                         [attr.aria-label]="
-                          'Marquer la vente à ' + v.acheteur + ' comme ' + prochain.toLowerCase()
+                          p.t('Marquer la vente à {a} comme {s}', {
+                            a: v.acheteur,
+                            s: prochain.toLowerCase(),
+                          })
                         "
                         (click)="avancerStatut(v)"
                       >
-                        {{ prochain === 'Livrée' ? 'Marquer livrée' : 'Marquer payée' }}
+                        {{ p.t(prochain === 'Livrée' ? 'Marquer livrée' : 'Marquer payée') }}
                       </button>
                     }
                   </div>
@@ -219,7 +237,7 @@
         icon="billet"
       >
         <button type="button" class="btn btn-outline" (click)="filtre.set('toutes')">
-          Voir toutes les ventes
+          {{ p.t('Voir toutes les ventes') }}
         </button>
       </app-empty>
     }

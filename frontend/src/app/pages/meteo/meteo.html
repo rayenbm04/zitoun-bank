@@ -1,12 +1,15 @@
 <div class="page-head">
   <p>
-    Prévisions sur 7 jours pour la région de votre exploitation, avec des conseils pour organiser la
-    récolte et les traitements.
+    {{
+      p.t(
+        'Prévisions sur 7 jours pour la région de votre exploitation, avec des conseils pour organiser la récolte et les traitements.'
+      )
+    }}
   </p>
-  <div class="chips" role="group" aria-label="Choisir la région">
+  <div class="chips" role="group" [attr.aria-label]="p.t('Choisir la région')">
     @for (r of regions; track r) {
       <button type="button" class="chip" [attr.aria-pressed]="region() === r" (click)="choisir(r)">
-        {{ r }}
+        {{ p.t(r) }}
       </button>
     }
   </div>
@@ -19,14 +22,16 @@
       text="Le service météo ne répond pas. Vérifiez votre connexion internet puis réessayez."
       icon="nuage"
     >
-      <button type="button" class="btn btn-secondary" (click)="charger()">Réessayer</button>
+      <button type="button" class="btn btn-secondary" (click)="charger()">
+        {{ p.t('Réessayer') }}
+      </button>
     </app-empty>
   </section>
 } @else {
   <div class="grid-main">
     <section class="card actuel" aria-labelledby="t-actuel" aria-live="polite">
       <div class="card-head">
-        <h2 id="t-actuel">En ce moment à {{ region() }}</h2>
+        <h2 id="t-actuel">{{ p.t('En ce moment à {r}', { r: region() }) }}</h2>
       </div>
       @if (etat() === 'chargement' || !meteo()) {
         <span class="skeleton" style="height: 96px; width: 60%"></span>
@@ -37,19 +42,21 @@
           <app-icon class="grand" [name]="temps(m.maintenant.code).icone" />
           <p class="temp">
             <span class="num">{{ arrondi(m.maintenant.temperature) }}</span
-            ><small>°C</small>
+            ><small>{{ p.t('°C') }}</small>
           </p>
-          <p class="ciel">{{ temps(m.maintenant.code).libelle }}</p>
+          <p class="ciel">{{ p.t(temps(m.maintenant.code).libelle) }}</p>
         </div>
         <dl class="dl details">
-          <dt>Minimum / maximum</dt>
-          <dd>{{ arrondi(m.jours[0].tMin) }} / {{ arrondi(m.jours[0].tMax) }} °C</dd>
-          <dt>Pluie prévue aujourd’hui</dt>
-          <dd>{{ p.nombre(m.jours[0].pluieMm, 1) }} mm ({{ m.jours[0].probaPluie }} %)</dd>
-          <dt>Humidité</dt>
+          <dt>{{ p.t('Minimum / maximum') }}</dt>
+          <dd>{{ arrondi(m.jours[0].tMin) }} / {{ arrondi(m.jours[0].tMax) }} {{ p.t('°C') }}</dd>
+          <dt>{{ p.t('Pluie prévue aujourd’hui') }}</dt>
+          <dd>
+            {{ p.nombre(m.jours[0].pluieMm, 1) }} {{ p.t('mm') }} ({{ m.jours[0].probaPluie }} %)
+          </dd>
+          <dt>{{ p.t('Humidité') }}</dt>
           <dd>{{ m.maintenant.humidite }} %</dd>
-          <dt>Vent</dt>
-          <dd>{{ arrondi(m.maintenant.vent) }} km/h</dd>
+          <dt>{{ p.t('Vent') }}</dt>
+          <dd>{{ arrondi(m.maintenant.vent) }} {{ p.t('km/h') }}</dd>
         </dl>
       }
     </section>
@@ -57,8 +64,8 @@
     <section class="card" aria-labelledby="t-conseils">
       <div class="card-head">
         <div>
-          <h2 id="t-conseils">Conseils pour vos travaux</h2>
-          <p>Calculés à partir des prévisions de la semaine</p>
+          <h2 id="t-conseils">{{ p.t('Conseils pour vos travaux') }}</h2>
+          <p>{{ p.t('Calculés à partir des prévisions de la semaine') }}</p>
         </div>
       </div>
       <div class="conseils">
@@ -80,8 +87,8 @@
   <section class="card mt-section" aria-labelledby="t-semaine">
     <div class="card-head">
       <div>
-        <h2 id="t-semaine">Prévisions sur 7 jours</h2>
-        <p>Les jours marqués d’une étoile sont favorables à la récolte</p>
+        <h2 id="t-semaine">{{ p.t('Prévisions sur 7 jours') }}</h2>
+        <p>{{ p.t('Les jours marqués d’une étoile sont favorables à la récolte') }}</p>
       </div>
     </div>
     @if (etat() === 'chargement' || !meteo()) {
@@ -90,18 +97,24 @@
       <ol class="semaine">
         @for (j of meteo()!.jours; track j.date; let i = $index) {
           <li class="jour" [class.favorable]="favorable(j)">
-            <p class="nom">{{ nomDuJour(j.date, i) }}</p>
+            <p class="nom">{{ nomDuJour(j.date, i, p) }}</p>
             <p class="dt num">{{ jourMois(j.date) }}</p>
             <app-icon class="ic" [name]="temps(j.code).icone" />
-            <p class="sr-only">{{ temps(j.code).libelle }}</p>
+            <p class="sr-only">{{ p.t(temps(j.code).libelle) }}</p>
             <p class="tmp num">
               <strong>{{ arrondi(j.tMax) }}°</strong> <span>{{ arrondi(j.tMin) }}°</span>
             </p>
-            <p class="info num"><app-icon name="pluie" />{{ p.nombre(j.pluieMm, 1) }} mm</p>
-            <p class="info num"><app-icon name="vent" />{{ arrondi(j.ventMax) }} km/h</p>
+            <p class="info num">
+              <app-icon name="pluie" />{{ p.nombre(j.pluieMm, 1) }} {{ p.t('mm') }}
+            </p>
+            <p class="info num">
+              <app-icon name="vent" />{{ arrondi(j.ventMax) }} {{ p.t('km/h') }}
+            </p>
             @if (favorable(j)) {
-              <span class="etoile" title="Favorable à la récolte"
-                ><app-icon name="etoile" /><span class="sr-only">Favorable à la récolte</span></span
+              <span class="etoile" [title]="p.t('Favorable à la récolte')"
+                ><app-icon name="etoile" /><span class="sr-only">{{
+                  p.t('Favorable à la récolte')
+                }}</span></span
               >
             }
           </li>
@@ -111,6 +124,8 @@
   </section>
 
   <p class="note source">
-    Prévisions fournies par Open-Meteo (open-meteo.com), mises à jour toutes les heures.
+    {{
+      p.t('Prévisions fournies par Open-Meteo (open-meteo.com), mises à jour toutes les heures.')
+    }}
   </p>
 }

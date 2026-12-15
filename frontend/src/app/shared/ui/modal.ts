@@ -3,18 +3,21 @@ import {
   Component,
   ElementRef,
   effect,
+  inject,
   input,
   model,
   output,
   viewChild,
 } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from './icon';
 
 @Component({
   selector: 'app-modal',
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(click)': 'clicFond($event)' },
+  // title est une entrée du composant : sans ceci, le texte français resterait en infobulle native.
+  host: { '(click)': 'clicFond($event)', '[attr.title]': 'null' },
   template: `
     <dialog
       #dlg
@@ -28,12 +31,17 @@ import { Icon } from './icon';
             <span class="ic"><app-icon name="attention" /></span>
           }
           <div class="titres">
-            <h2 [id]="id + '-t'">{{ title() }}</h2>
+            <h2 [id]="id + '-t'">{{ p.t(title()) }}</h2>
             @if (description()) {
-              <p>{{ description() }}</p>
+              <p>{{ p.t(description()) }}</p>
             }
           </div>
-          <button type="button" class="x" (click)="open.set(false)" aria-label="Fermer la fenêtre">
+          <button
+            type="button"
+            class="x"
+            (click)="open.set(false)"
+            [attr.aria-label]="p.t('Fermer la fenêtre')"
+          >
             <app-icon name="fermer" />
           </button>
         </header>
@@ -177,6 +185,7 @@ import { Icon } from './icon';
   `,
 })
 export class Modal {
+  readonly p = inject(PrefsService);
   private static compteur = 0;
   readonly id = `modal-${++Modal.compteur}`;
 

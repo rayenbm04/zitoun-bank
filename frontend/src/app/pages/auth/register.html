@@ -2,18 +2,26 @@
 <app-branche class="deco" />
 
 <header class="entete">
-  <a routerLink="/" aria-label="Zitoun Bank, accueil"><app-logo /></a>
-  <a routerLink="/" class="retour"><app-icon name="retour" />Accueil</a>
+  <a routerLink="/" [attr.aria-label]="p.t('Zitoun Bank, accueil')"><app-logo /></a>
+  <a routerLink="/" class="retour"><app-icon name="retour" />{{ p.t('Accueil') }}</a>
+  <button
+    type="button"
+    class="btn btn-ghost btn-sm"
+    [attr.lang]="p.langue() === 'fr' ? 'ar' : 'fr'"
+    (click)="p.basculerLangue()"
+  >
+    {{ p.langue() === 'fr' ? 'العربية' : 'Français' }}
+  </button>
 </header>
 
 <main class="zone">
   <section class="carte large" aria-labelledby="titre">
-    <h1 id="titre">Créer un compte</h1>
-    <p class="sous">Gratuit pour les agriculteurs. Il ne faut qu’une minute.</p>
+    <h1 id="titre">{{ p.t('Créer un compte') }}</h1>
+    <p class="sous">{{ p.t('Gratuit pour les agriculteurs. Il ne faut qu’une minute.') }}</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       @if (error()) {
-        <app-alert tone="danger" title="Inscription impossible">{{ error() }}</app-alert>
+        <app-alert tone="danger" title="Inscription impossible">{{ p.t(error()) }}</app-alert>
       }
 
       <div class="deux">
@@ -46,7 +54,7 @@
           aria-describedby="email-msg"
         />
         @if (valide('email')) {
-          <span class="ok-champ"><app-icon name="valide" />Adresse valide</span>
+          <span class="ok-champ"><app-icon name="valide" />{{ p.t('Adresse valide') }}</span>
         }
       </app-field>
 
@@ -70,16 +78,16 @@
         </app-field>
         <app-field label="Région" for="region" [error]="erreur('region')">
           <select id="region" formControlName="region" aria-describedby="region-msg">
-            <option value="" disabled>Choisir une région</option>
+            <option value="" disabled>{{ p.t('Choisir une région') }}</option>
             @for (r of regions; track r) {
-              <option [value]="r">{{ r }}</option>
+              <option [value]="r">{{ p.t(r) }}</option>
             }
           </select>
         </app-field>
       </div>
 
       <div class="field" [class.invalid]="!!erreur('password')">
-        <label for="password">Mot de passe</label>
+        <label for="password">{{ p.t('Mot de passe') }}</label>
         <div class="input-affix">
           <input
             id="password"
@@ -92,22 +100,24 @@
             type="button"
             class="affix-btn"
             (click)="voirMdp.set(!voirMdp())"
-            [attr.aria-label]="voirMdp() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            [attr.aria-label]="
+              p.t(voirMdp() ? 'Masquer le mot de passe' : 'Afficher le mot de passe')
+            "
             [attr.aria-pressed]="voirMdp()"
           >
             <app-icon [name]="voirMdp() ? 'oeil-barre' : 'oeil'" />
           </button>
         </div>
         @if (erreur('password'); as e) {
-          <span class="error" id="password-msg"><app-icon name="erreur" />{{ e }}</span>
+          <span class="error" id="password-msg"><app-icon name="erreur" />{{ p.t(e) }}</span>
         } @else {
           <div class="force" [attr.data-n]="force()" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
           </div>
           <span class="hint" id="password-msg"
-            >8 caractères minimum.
+            >{{ p.t('8 caractères minimum.') }}
             @if (force()) {
-              Robustesse : {{ forceTexte() }}.
+              {{ p.t('Robustesse : {f}.', { f: forceTexte() }) }}
             }
           </span>
         }
@@ -122,7 +132,9 @@
           aria-describedby="confirm-msg"
         />
         @if (valide('confirm') && !form.hasError('mismatch')) {
-          <span class="ok-champ"><app-icon name="valide" />Les mots de passe correspondent</span>
+          <span class="ok-champ"
+            ><app-icon name="valide" />{{ p.t('Les mots de passe correspondent') }}</span
+          >
         }
       </app-field>
 
@@ -133,13 +145,15 @@
         [attr.aria-busy]="loading()"
       >
         @if (loading()) {
-          <span class="spinner" aria-hidden="true"></span> Création du compte…
+          <span class="spinner" aria-hidden="true"></span> {{ p.t('Création du compte…') }}
         } @else {
-          Créer mon compte
+          {{ p.t('Créer mon compte') }}
         }
       </button>
     </form>
 
-    <p class="bascule">Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
+    <p class="bascule">
+      {{ p.t('Déjà inscrit ?') }} <a routerLink="/connexion">{{ p.t('Se connecter') }}</a>
+    </p>
   </section>
 </main>

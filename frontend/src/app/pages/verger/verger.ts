@@ -49,9 +49,7 @@ export class Verger {
 
   readonly regionsTexte = computed(() => {
     const r = [...new Set(this.data.parcelles().map((x) => x.region))];
-    return r.length
-      ? 'à ' + (r.length > 1 ? r.slice(0, -1).join(', ') + ' et ' + r.at(-1) : r[0])
-      : 'aucune pour l’instant';
+    return r.length ? this.p.t('à {r}', { r: this.p.liste(r) }) : 'aucune pour l’instant';
   });
 
   erreur(champ: 'nom' | 'superficieHa' | 'nbOliviers'): string | null {

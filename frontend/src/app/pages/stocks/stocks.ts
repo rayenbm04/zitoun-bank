@@ -79,6 +79,10 @@ export class Stocks {
     return (['Extra vierge', 'Vierge'] as const).filter((q) => s[q] < SEUIL_HUILE_L);
   });
 
+  readonly qualitesBassesTexte = computed(() =>
+    this.p.liste(this.qualitesBasses().map((q) => q.toLowerCase())),
+  );
+
   pct(v: number, max: number): number {
     return Math.max(0, Math.min(100, (v / max) * 100));
   }

@@ -58,7 +58,7 @@ export class Marche {
   readonly mois = computed(() => this.data.historiquePrix().map((x) => this.p.mois(x.mois)));
   readonly series = computed<Serie[]>(() => [
     {
-      nom: this.courbeQualite(),
+      nom: this.p.t(this.courbeQualite()),
       couleur: 'or',
       valeurs: this.data.historiquePrix().map((x) => x[this.courbeQualite()]),
     },

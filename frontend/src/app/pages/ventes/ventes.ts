@@ -94,7 +94,7 @@ export class Ventes {
   erreur(champ: 'acheteur' | 'quantiteL' | 'prixParL'): string | null {
     const c = this.form.controls[champ];
     if (champ === 'quantiteL' && this.depasse())
-      return `Stock insuffisant : ${this.p.nombre(this.dispo())} L disponibles.`;
+      return this.p.t('Stock insuffisant : {n} L disponibles.', { n: this.p.nombre(this.dispo()) });
     if (!c.touched || c.valid) return null;
     return {
       acheteur: 'Indiquez l’acheteur.',
@@ -130,7 +130,11 @@ export class Ventes {
     }
     this.toast.afficher(
       'Vente enregistrée',
-      `${this.p.nombre(Number(v.quantiteL))} L à ${v.acheteur}, ${this.p.nombre(this.total(), 2)} TND. Le stock d’huile est à jour.`,
+      this.p.t('{n} L à {a}, {m} TND. Le stock d’huile est à jour.', {
+        n: this.p.nombre(Number(v.quantiteL)),
+        a: v.acheteur,
+        m: this.p.nombre(this.total(), 2),
+      }),
     );
     this.router.navigate(['/ventes']);
     this.form.reset();
@@ -154,8 +158,8 @@ export class Ventes {
       return;
     }
     this.toast.afficher(
-      `Vente ${statut.toLowerCase()}`,
-      `${v.acheteur} · ${this.p.nombre(v.quantiteL)} L`,
+      statut === 'Livrée' ? 'Vente livrée' : 'Vente payée',
+      `${v.acheteur} · ${this.p.nombre(v.quantiteL)} ${this.p.t('u.L')}`,
     );
   }
 }

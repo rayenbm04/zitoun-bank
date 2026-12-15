@@ -1,16 +1,19 @@
 <div class="page-head">
   <p>
-    Enregistrez chaque passage au moulin : le rendement est calculé tout seul, les olives sortent du
-    stock et l’huile y entre.
+    {{
+      p.t(
+        'Enregistrez chaque passage au moulin : le rendement est calculé tout seul, les olives sortent du stock et l’huile y entre.'
+      )
+    }}
   </p>
 </div>
 
-<section class="kpi-grid cols-3" aria-label="Chiffres de production">
+<section class="kpi-grid cols-3" [attr.aria-label]="p.t('Chiffres de production')">
   <app-kpi
     label="Huile produite"
     [value]="p.nombre(data.huileProduiteL())"
     unit="L"
-    [hint]="data.pressages().length + ' pressages cette saison'"
+    [hint]="p.t('{n} pressages cette saison', { n: data.pressages().length })"
     icon="bouteille"
     [loading]="data.chargement()"
   />
@@ -35,19 +38,19 @@
 
 <section class="card mt-section" aria-labelledby="t-form">
   <div class="card-head">
-    <h2 id="t-form">Nouveau pressage</h2>
+    <h2 id="t-form">{{ p.t('Nouveau pressage') }}</h2>
     <span class="rendement" [class.vide]="rendementSaisi() === null" aria-live="polite">
       <app-icon name="goutte" />
       @if (rendementSaisi() !== null) {
-        Rendement : <strong class="num">{{ p.nombre(rendementSaisi()!, 1) }} %</strong>
+        {{ p.t('Rendement :') }} <strong class="num">{{ p.nombre(rendementSaisi()!, 1) }} %</strong>
       } @else {
-        Le rendement s’affiche pendant la saisie
+        {{ p.t('Le rendement s’affiche pendant la saisie') }}
       }
     </span>
   </div>
   @if (erreurStock()) {
     <app-alert tone="danger" title="Pressage non enregistré" class="mb-bloc">{{
-      erreurStock()
+      p.t(erreurStock())
     }}</app-alert>
   }
   <form class="form-row" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
@@ -71,7 +74,7 @@
       label="Olives pressées"
       for="m-olives"
       [error]="erreur('olivesKg')"
-      [hint]="p.nombre(data.stockOlivesKg()) + ' kg disponibles'"
+      [hint]="p.t('{n} kg disponibles', { n: p.nombre(data.stockOlivesKg()) })"
     >
       <div class="input-affix">
         <input
@@ -82,7 +85,7 @@
           inputmode="numeric"
           aria-describedby="m-olives-msg"
         />
-        <span class="affix">kg</span>
+        <span class="affix">{{ p.t('kg') }}</span>
       </div>
     </app-field>
     <app-field label="Huile obtenue" for="m-huile" [error]="erreur('huileL')">
@@ -95,19 +98,19 @@
           inputmode="numeric"
           aria-describedby="m-huile-msg"
         />
-        <span class="affix">L</span>
+        <span class="affix">{{ p.t('L') }}</span>
       </div>
     </app-field>
     <app-field label="Qualité" for="m-qualite">
       <select id="m-qualite" formControlName="qualite">
         @for (q of qualites; track q) {
-          <option [value]="q">{{ q }}</option>
+          <option [value]="q">{{ p.t(q) }}</option>
         }
       </select>
     </app-field>
     <div class="form-submit">
       <button type="submit" class="btn btn-secondary" [disabled]="envoi()">
-        Enregistrer le pressage
+        {{ p.t('Enregistrer le pressage') }}
       </button>
     </div>
   </form>
@@ -115,31 +118,37 @@
 
 <div class="grid-main mt-section">
   <section class="card card-flush" aria-labelledby="t-hist">
-    <div class="card-head"><h2 id="t-hist">Historique des pressages</h2></div>
+    <div class="card-head">
+      <h2 id="t-hist">{{ p.t('Historique des pressages') }}</h2>
+    </div>
     <div class="card-body">
       <div class="table-wrap">
         <table class="table stack">
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Moulin</th>
-              <th scope="col" class="t-num">Olives</th>
-              <th scope="col" class="t-num">Huile</th>
-              <th scope="col" class="t-num">Rendement</th>
-              <th scope="col">Qualité</th>
+              <th scope="col">{{ p.t('Date') }}</th>
+              <th scope="col">{{ p.t('Moulin') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Olives') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Huile') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Rendement') }}</th>
+              <th scope="col">{{ p.t('Qualité') }}</th>
             </tr>
           </thead>
           <tbody>
             @for (x of tries(); track x.id) {
               <tr>
-                <td data-label="Date" class="num">{{ p.date(x.date) }}</td>
-                <td data-label="Moulin" class="t-main">{{ x.moulin }}</td>
-                <td data-label="Olives" class="t-num">{{ p.nombre(x.olivesKg) }} kg</td>
-                <td data-label="Huile" class="t-num">{{ p.nombre(x.huileL) }} L</td>
-                <td data-label="Rendement" class="t-num strong">
+                <td [attr.data-label]="p.t('Date')" class="num">{{ p.date(x.date) }}</td>
+                <td [attr.data-label]="p.t('Moulin')" class="t-main">{{ x.moulin }}</td>
+                <td [attr.data-label]="p.t('Olives')" class="t-num">
+                  {{ p.nombre(x.olivesKg) }} {{ p.t('kg') }}
+                </td>
+                <td [attr.data-label]="p.t('Huile')" class="t-num">
+                  {{ p.nombre(x.huileL) }} {{ p.t('L') }}
+                </td>
+                <td [attr.data-label]="p.t('Rendement')" class="t-num strong">
                   {{ p.nombre(data.rendement(x.olivesKg, x.huileL), 1) }} %
                 </td>
-                <td data-label="Qualité"><app-badge [valeur]="x.qualite" /></td>
+                <td [attr.data-label]="p.t('Qualité')"><app-badge [valeur]="x.qualite" /></td>
               </tr>
             }
           </tbody>
@@ -151,8 +160,8 @@
   <section class="card" aria-labelledby="t-tendance">
     <div class="card-head">
       <div>
-        <h2 id="t-tendance">Évolution du rendement</h2>
-        <p>En %, pressage par pressage</p>
+        <h2 id="t-tendance">{{ p.t('Évolution du rendement') }}</h2>
+        <p>{{ p.t('En %, pressage par pressage') }}</p>
       </div>
     </div>
     @if (data.chargement()) {

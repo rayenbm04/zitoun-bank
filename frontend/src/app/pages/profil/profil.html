@@ -1,12 +1,16 @@
 <section class="bloc" aria-labelledby="t-infos">
   <div class="desc">
-    <h2 id="t-infos">Informations personnelles</h2>
-    <p>Elles apparaissent sur vos ventes et permettent aux acheteurs de vous joindre.</p>
+    <h2 id="t-infos">{{ prefs.t('Informations personnelles') }}</h2>
+    <p>
+      {{
+        prefs.t('Elles apparaissent sur vos ventes et permettent aux acheteurs de vous joindre.')
+      }}
+    </p>
   </div>
   <form class="card" [formGroup]="infos" (ngSubmit)="enregistrerInfos()" novalidate>
     @if (erreurInfos()) {
       <app-alert tone="danger" title="Non enregistré" class="mb-bloc">{{
-        erreurInfos()
+        prefs.t(erreurInfos())
       }}</app-alert>
     }
     <div class="form-grid">
@@ -30,9 +34,9 @@
       </app-field>
       <app-field label="Région" for="i-region" [error]="erreurInfo('region')">
         <select id="i-region" formControlName="region">
-          <option value="" disabled>Choisir une région</option>
+          <option value="" disabled>{{ prefs.t('Choisir une région') }}</option>
           @for (r of regions; track r) {
-            <option [value]="r">{{ r }}</option>
+            <option [value]="r">{{ prefs.t(r) }}</option>
           }
         </select>
       </app-field>
@@ -45,13 +49,13 @@
         [attr.aria-busy]="envoiInfos()"
       >
         @if (envoiInfos()) {
-          <span class="spinner" aria-hidden="true"></span> Enregistrement…
+          <span class="spinner" aria-hidden="true"></span> {{ prefs.t('Enregistrement…') }}
         } @else {
-          Enregistrer
+          {{ prefs.t('Enregistrer') }}
         }
       </button>
       @if (infos.pristine) {
-        <span class="note">Aucune modification</span>
+        <span class="note">{{ prefs.t('Aucune modification') }}</span>
       }
     </div>
   </form>
@@ -59,13 +63,13 @@
 
 <section class="bloc" aria-labelledby="t-mdp">
   <div class="desc">
-    <h2 id="t-mdp">Mot de passe</h2>
-    <p>Au moins 8 caractères. Mélangez lettres, chiffres et symboles.</p>
+    <h2 id="t-mdp">{{ prefs.t('Mot de passe') }}</h2>
+    <p>{{ prefs.t('Au moins 8 caractères. Mélangez lettres, chiffres et symboles.') }}</p>
   </div>
   <form class="card" [formGroup]="mdp" (ngSubmit)="changerMdp()" novalidate>
     @if (erreurMdp()) {
       <app-alert tone="danger" title="Mot de passe inchangé" class="mb-bloc">{{
-        erreurMdp()
+        prefs.t(erreurMdp())
       }}</app-alert>
     }
     <div class="form-grid">
@@ -107,9 +111,9 @@
         [attr.aria-busy]="envoiMdp()"
       >
         @if (envoiMdp()) {
-          <span class="spinner" aria-hidden="true"></span> Modification…
+          <span class="spinner" aria-hidden="true"></span> {{ prefs.t('Modification…') }}
         } @else {
-          Changer le mot de passe
+          {{ prefs.t('Changer le mot de passe') }}
         }
       </button>
     </div>
@@ -118,15 +122,18 @@
 
 <section class="bloc" aria-labelledby="t-prefs">
   <div class="desc">
-    <h2 id="t-prefs">Préférences</h2>
+    <h2 id="t-prefs">{{ prefs.t('Préférences') }}</h2>
     <p>
-      Appliquées tout de suite et mémorisées sur cet appareil. Aussi accessibles depuis la barre du
-      haut.
+      {{
+        prefs.t(
+          'Appliquées tout de suite et mémorisées sur cet appareil. Aussi accessibles depuis la barre du haut.'
+        )
+      }}
     </p>
   </div>
   <div class="card prefs">
     <fieldset>
-      <legend class="field-label">Langue de l’interface</legend>
+      <legend class="field-label">{{ prefs.t('Langue de l’interface') }}</legend>
       <div class="langues">
         <label class="choix" [class.actif]="prefs.langue() === 'fr'">
           <input
@@ -137,7 +144,7 @@
             (change)="prefs.langue.set('fr')"
           />
           <span class="c-titre" lang="fr">Français</span>
-          <span class="c-sous">Lecture de gauche à droite</span>
+          <span class="c-sous">{{ prefs.t('Lecture de gauche à droite') }}</span>
           <app-icon name="valide" class="coche" />
         </label>
         <label class="choix" [class.actif]="prefs.langue() === 'ar'">
@@ -149,7 +156,7 @@
             (change)="prefs.langue.set('ar')"
           />
           <span class="c-titre ar" lang="ar">العربية</span>
-          <span class="c-sous">Lecture de droite à gauche</span>
+          <span class="c-sous">{{ prefs.t('Lecture de droite à gauche') }}</span>
           <app-icon name="valide" class="coche" />
         </label>
       </div>
@@ -157,8 +164,8 @@
 
     <div class="ligne-switch">
       <div>
-        <span class="field-label" id="l-sombre">Mode sombre</span>
-        <p class="note">Plus reposant le soir, au moulin ou dans le verger.</p>
+        <span class="field-label" id="l-sombre">{{ prefs.t('Mode sombre') }}</span>
+        <p class="note">{{ prefs.t('Plus reposant le soir, au moulin ou dans le verger.') }}</p>
       </div>
       <button
         type="button"

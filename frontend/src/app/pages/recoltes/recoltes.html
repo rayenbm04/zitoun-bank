@@ -1,9 +1,11 @@
 <div class="page-head">
-  <p>Chaque récolte enregistrée s’ajoute au stock d’olives en attente du moulin.</p>
+  <p>{{ p.t('Chaque récolte enregistrée s’ajoute au stock d’olives en attente du moulin.') }}</p>
 </div>
 
 <section class="card" aria-labelledby="t-form">
-  <div class="card-head"><h2 id="t-form">Nouvelle récolte</h2></div>
+  <div class="card-head">
+    <h2 id="t-form">{{ p.t('Nouvelle récolte') }}</h2>
+  </div>
   @if (data.parcelles().length) {
     <form class="form-row" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
       <app-field label="Parcelle" for="r-parcelle" [error]="erreur('parcelleId')">
@@ -28,12 +30,12 @@
             placeholder="1 200"
             aria-describedby="r-qte-msg"
           />
-          <span class="affix">kg</span>
+          <span class="affix">{{ p.t('kg') }}</span>
         </div>
       </app-field>
       <div class="form-submit">
         <button type="submit" class="btn btn-secondary" [disabled]="envoi()">
-          <app-icon name="plus" />Enregistrer la récolte
+          <app-icon name="plus" />{{ p.t('Enregistrer la récolte') }}
         </button>
       </div>
     </form>
@@ -48,17 +50,21 @@
 
 <div class="grid-2 mt-section">
   <section class="card total" aria-labelledby="t-total">
-    <h2 id="t-total" class="petit-titre">Total récolté cette saison</h2>
+    <h2 id="t-total" class="petit-titre">{{ p.t('Total récolté cette saison') }}</h2>
     @if (data.chargement()) {
       <span class="skeleton" style="height: 64px; width: 70%; margin-top: 8px"></span>
     } @else {
       <p class="chiffre">
         <span class="num">{{ p.nombre(data.totalRecolteKg()) }}</span
-        ><small>kg</small>
+        ><small>{{ p.t('kg') }}</small>
       </p>
       <p class="muted">
-        {{ data.recoltes().length }} récoltes, soit {{ p.nombre(moyenneParArbre(), 1) }} kg par
-        olivier en moyenne.
+        {{
+          p.t('{n} récoltes, soit {k} kg par olivier en moyenne.', {
+            n: data.recoltes().length,
+            k: p.nombre(moyenneParArbre(), 1),
+          })
+        }}
       </p>
     }
     <ul class="repartition">
@@ -70,7 +76,7 @@
               [style.width.%]="data.totalRecolteKg() ? (x.kg / data.totalRecolteKg()) * 100 : 0"
             ></i
           ></span>
-          <span class="v num">{{ p.nombre(x.kg) }} kg</span>
+          <span class="v num">{{ p.nombre(x.kg) }} {{ p.t('kg') }}</span>
         </li>
       }
     </ul>
@@ -79,8 +85,8 @@
   <section class="card" aria-labelledby="t-chart">
     <div class="card-head">
       <div>
-        <h2 id="t-chart">Récolte par parcelle</h2>
-        <p>En kilogrammes ; la plus productive est en or</p>
+        <h2 id="t-chart">{{ p.t('Récolte par parcelle') }}</h2>
+        <p>{{ p.t('En kilogrammes ; la plus productive est en or') }}</p>
       </div>
     </div>
     @if (data.chargement()) {
@@ -93,15 +99,15 @@
 
 <section class="card card-flush mt-section" aria-labelledby="t-hist">
   <div class="card-head">
-    <h2 id="t-hist">Historique</h2>
-    <div class="chips" role="group" aria-label="Filtrer par parcelle">
+    <h2 id="t-hist">{{ p.t('Historique') }}</h2>
+    <div class="chips" role="group" [attr.aria-label]="p.t('Filtrer par parcelle')">
       <button
         type="button"
         class="chip"
         [attr.aria-pressed]="filtre() === null"
         (click)="filtre.set(null)"
       >
-        Toutes
+        {{ p.t('Toutes') }}
       </button>
       @for (x of data.parcelles(); track x.id) {
         <button
@@ -121,19 +127,23 @@
         <table class="table stack">
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Parcelle</th>
-              <th scope="col">Variété</th>
-              <th scope="col" class="t-num">Quantité</th>
+              <th scope="col">{{ p.t('Date') }}</th>
+              <th scope="col">{{ p.t('Parcelle') }}</th>
+              <th scope="col">{{ p.t('Variété') }}</th>
+              <th scope="col" class="t-num">{{ p.t('Quantité') }}</th>
             </tr>
           </thead>
           <tbody>
             @for (r of historique(); track r.id) {
               <tr>
-                <td data-label="Date" class="num">{{ p.date(r.date) }}</td>
-                <td data-label="Parcelle" class="t-main">{{ data.nomParcelle(r.parcelleId) }}</td>
-                <td data-label="Variété">{{ variete(r.parcelleId) }}</td>
-                <td data-label="Quantité" class="t-num strong">{{ p.nombre(r.quantiteKg) }} kg</td>
+                <td [attr.data-label]="p.t('Date')" class="num">{{ p.date(r.date) }}</td>
+                <td [attr.data-label]="p.t('Parcelle')" class="t-main">
+                  {{ data.nomParcelle(r.parcelleId) }}
+                </td>
+                <td [attr.data-label]="p.t('Variété')">{{ p.t(variete(r.parcelleId)) }}</td>
+                <td [attr.data-label]="p.t('Quantité')" class="t-num strong">
+                  {{ p.nombre(r.quantiteKg) }} {{ p.t('kg') }}
+                </td>
               </tr>
             }
           </tbody>

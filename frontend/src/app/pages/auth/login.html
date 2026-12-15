@@ -2,18 +2,26 @@
 <app-branche class="deco" />
 
 <header class="entete">
-  <a routerLink="/" aria-label="Zitoun Bank, accueil"><app-logo /></a>
-  <a routerLink="/" class="retour"><app-icon name="retour" />Accueil</a>
+  <a routerLink="/" [attr.aria-label]="p.t('Zitoun Bank, accueil')"><app-logo /></a>
+  <a routerLink="/" class="retour"><app-icon name="retour" />{{ p.t('Accueil') }}</a>
+  <button
+    type="button"
+    class="btn btn-ghost btn-sm"
+    [attr.lang]="p.langue() === 'fr' ? 'ar' : 'fr'"
+    (click)="p.basculerLangue()"
+  >
+    {{ p.langue() === 'fr' ? 'العربية' : 'Français' }}
+  </button>
 </header>
 
 <main class="zone">
   <section class="carte" aria-labelledby="titre">
-    <h1 id="titre">Connexion</h1>
-    <p class="sous">Retrouvez votre verger, vos stocks et les offres du jour.</p>
+    <h1 id="titre">{{ p.t('Connexion') }}</h1>
+    <p class="sous">{{ p.t('Retrouvez votre verger, vos stocks et les offres du jour.') }}</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       @if (error()) {
-        <app-alert tone="danger" title="Connexion impossible">{{ error() }}</app-alert>
+        <app-alert tone="danger" title="Connexion impossible">{{ p.t(error()) }}</app-alert>
       }
 
       <app-field label="Adresse e-mail" for="email" [error]="erreur('email')">
@@ -31,8 +39,8 @@
 
       <div class="field" [class.invalid]="!!erreur('password')">
         <div class="ligne-mdp">
-          <label for="password">Mot de passe</label>
-          <a routerLink="/mot-de-passe-oublie">Mot de passe oublié ?</a>
+          <label for="password">{{ p.t('Mot de passe') }}</label>
+          <a routerLink="/mot-de-passe-oublie">{{ p.t('Mot de passe oublié ?') }}</a>
         </div>
         <div class="input-affix">
           <input
@@ -47,14 +55,16 @@
             type="button"
             class="affix-btn"
             (click)="voirMdp.set(!voirMdp())"
-            [attr.aria-label]="voirMdp() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            [attr.aria-label]="
+              p.t(voirMdp() ? 'Masquer le mot de passe' : 'Afficher le mot de passe')
+            "
             [attr.aria-pressed]="voirMdp()"
           >
             <app-icon [name]="voirMdp() ? 'oeil-barre' : 'oeil'" />
           </button>
         </div>
         @if (erreur('password'); as e) {
-          <span class="error" id="password-msg"><app-icon name="erreur" />{{ e }}</span>
+          <span class="error" id="password-msg"><app-icon name="erreur" />{{ p.t(e) }}</span>
         }
       </div>
 
@@ -65,13 +75,16 @@
         [attr.aria-busy]="loading()"
       >
         @if (loading()) {
-          <span class="spinner" aria-hidden="true"></span> Connexion en cours…
+          <span class="spinner" aria-hidden="true"></span> {{ p.t('Connexion en cours…') }}
         } @else {
-          Se connecter
+          {{ p.t('Se connecter') }}
         }
       </button>
     </form>
 
-    <p class="bascule">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+    <p class="bascule">
+      {{ p.t('Pas encore de compte ?') }}
+      <a routerLink="/inscription">{{ p.t('Créer un compte') }}</a>
+    </p>
   </section>
 </main>

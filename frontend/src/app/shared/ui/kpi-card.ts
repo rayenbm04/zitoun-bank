@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from './icon';
 
 @Component({
@@ -14,9 +15,9 @@ import { Icon } from './icon';
         <span class="skeleton" style="width: 45%; height: 12px"></span>
       } @else {
         <span class="ic"><app-icon [name]="icon()" /></span>
-        <span class="label">{{ label() }}</span>
+        <span class="label">{{ p.t(label()) }}</span>
         <span class="value kpi-value"
-          >{{ value() }}<small>{{ unit() }}</small></span
+          >{{ value() }}<small>{{ p.t(unit()) }}</small></span
         >
         @if (hint() || trend()) {
           <span class="hint">
@@ -25,7 +26,7 @@ import { Icon } from './icon';
                 <app-icon [name]="trend() === 'down' ? 'baisse' : 'hausse'" />{{ trendLabel() }}
               </span>
             }
-            {{ hint() }}
+            {{ p.t(hint()) }}
           </span>
         }
       }
@@ -145,6 +146,7 @@ import { Icon } from './icon';
   `,
 })
 export class KpiCard {
+  readonly p = inject(PrefsService);
   readonly label = input.required<string>();
   readonly value = input.required<string>();
   readonly unit = input('');

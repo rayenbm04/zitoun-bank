@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, of, tap } from 'rxjs';
 import { REGIONS, Region } from './models';
+import { PrefsService } from './prefs.service';
 
 export const COORDONNEES: Record<Region, { lat: number; lon: number }> = {
   Sfax: { lat: 34.74, lon: 10.76 },
@@ -55,7 +56,7 @@ interface ReponseOpenMeteo {
 const URL_METEO = 'https://api.open-meteo.com/v1/forecast';
 const DUREE_CACHE_MS = 30 * 60 * 1000;
 
-/** Traduit le code météo WMO renvoyé par Open-Meteo en libellé et en icône. */
+/** Traduit le code météo WMO renvoyé par Open-Meteo en libellé (clé de traduction) et en icône. */
 export function decrireTemps(code: number): { libelle: string; icone: string } {
   if (code === 0) return { libelle: 'Ensoleillé', icone: 'soleil' };
   if (code <= 2) return { libelle: 'Éclaircies', icone: 'eclaircie' };
@@ -77,11 +78,10 @@ function versDate(iso: string): Date {
   return new Date(a, m - 1, j);
 }
 
-export function nomDuJour(iso: string, index: number): string {
-  if (index === 0) return 'Aujourd’hui';
-  if (index === 1) return 'Demain';
-  const nom = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' }).format(versDate(iso));
-  return nom.charAt(0).toUpperCase() + nom.slice(1);
+export function nomDuJour(iso: string, index: number, p: PrefsService): string {
+  if (index === 0) return p.t('Aujourd’hui');
+  if (index === 1) return p.t('Demain');
+  return p.dateTexte(versDate(iso), { weekday: 'long' });
 }
 
 /** Jour favorable à la récolte : sec (moins de 1 mm, pluie peu probable) et peu de vent. */
@@ -90,18 +90,20 @@ export function estFavorable(j: JourMeteo): boolean {
 }
 
 /** Conseils agricoles déduits des prévisions : gel, pluie, vent fort, chaleur et jours favorables. */
-export function conseils(m: Meteo): Conseil[] {
+export function conseils(m: Meteo, p: PrefsService): Conseil[] {
   const liste: Conseil[] = [];
   const jours = m.jours;
-  const nom = (i: number) => nomDuJour(jours[i].date, i).toLowerCase();
+  const nom = (i: number) => nomDuJour(jours[i].date, i, p).toLowerCase();
 
   const gel = jours.findIndex((j) => j.tMin <= 2);
   if (gel >= 0) {
     liste.push({
       ton: 'danger',
       icone: 'flocon',
-      titre: `Risque de gel ${nom(gel)}`,
-      texte: `Minimum prévu : ${Math.round(jours[gel].tMin)} °C. Protégez les jeunes plants et reportez la taille.`,
+      titre: p.t('Risque de gel {j}', { j: nom(gel) }),
+      texte: p.t('Minimum prévu : {d} °C. Protégez les jeunes plants et reportez la taille.', {
+        d: Math.round(jours[gel].tMin),
+      }),
     });
   }
 
@@ -110,9 +112,10 @@ export function conseils(m: Meteo): Conseil[] {
     liste.push({
       ton: 'warn',
       icone: 'pluie',
-      titre: `Pluie prévue ${nom(pluie)}`,
-      texte:
+      titre: p.t('Pluie prévue {j}', { j: nom(pluie) }),
+      texte: p.t(
         'Évitez de récolter et de traiter ce jour-là : les olives mouillées se conservent mal et le traitement serait lessivé.',
+      ),
     });
   }
 
@@ -121,8 +124,10 @@ export function conseils(m: Meteo): Conseil[] {
     liste.push({
       ton: 'warn',
       icone: 'vent',
-      titre: `Vent fort ${nom(vent)}`,
-      texte: `Rafales jusqu’à ${Math.round(jours[vent].ventMax)} km/h : ne pulvérisez pas de traitement ce jour-là.`,
+      titre: p.t('Vent fort {j}', { j: nom(vent) }),
+      texte: p.t('Rafales jusqu’à {v} km/h : ne pulvérisez pas de traitement ce jour-là.', {
+        v: Math.round(jours[vent].ventMax),
+      }),
     });
   }
 
@@ -131,8 +136,10 @@ export function conseils(m: Meteo): Conseil[] {
     liste.push({
       ton: 'warn',
       icone: 'thermometre',
-      titre: `Forte chaleur ${nom(chaleur)}`,
-      texte: `Jusqu’à ${Math.round(jours[chaleur].tMax)} °C : arrosez tôt le matin ou en fin de journée.`,
+      titre: p.t('Forte chaleur {j}', { j: nom(chaleur) }),
+      texte: p.t('Jusqu’à {d} °C : arrosez tôt le matin ou en fin de journée.', {
+        d: Math.round(jours[chaleur].tMax),
+      }),
     });
   }
 
@@ -144,15 +151,16 @@ export function conseils(m: Meteo): Conseil[] {
       ton: 'ok',
       icone: 'succes',
       titre: 'Jours favorables à la récolte',
-      texte: `Temps sec et peu de vent : ${favorables.join(', ')}.`,
+      texte: p.t('Temps sec et peu de vent : {l}.', { l: p.liste(favorables) }),
     });
   } else {
     liste.push({
       ton: 'info',
       icone: 'info',
       titre: 'Pas de journée idéale cette semaine',
-      texte:
+      texte: p.t(
         'Pluie ou vent sont prévus chaque jour : surveillez les prévisions avant d’organiser la cueillette.',
+      ),
     });
   }
   return liste;

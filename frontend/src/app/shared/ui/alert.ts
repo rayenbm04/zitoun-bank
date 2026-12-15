@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 import { Icon } from './icon';
 
 const ICONES = { info: 'info', ok: 'succes', warn: 'attention', danger: 'erreur' } as const;
@@ -7,13 +8,14 @@ const ICONES = { info: 'info', ok: 'succes', warn: 'attention', danger: 'erreur'
   selector: 'app-alert',
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.role]': "tone() === 'danger' ? 'alert' : null" },
+  // title est une entrée du composant : sans ceci, le texte français resterait en infobulle native.
+  host: { '[attr.role]': "tone() === 'danger' ? 'alert' : null", '[attr.title]': 'null' },
   template: `
     <div [class]="'alert alert-' + tone()" [class.stacked]="stacked()">
       <app-icon [name]="icone()" />
       <div class="alert-body">
         @if (title()) {
-          <strong>{{ title() }}</strong>
+          <strong>{{ p.t(title()) }}</strong>
         }
         <ng-content />
       </div>
@@ -38,6 +40,7 @@ const ICONES = { info: 'info', ok: 'succes', warn: 'attention', danger: 'erreur'
   `,
 })
 export class Alert {
+  readonly p = inject(PrefsService);
   readonly tone = input<'info' | 'ok' | 'warn' | 'danger'>('info');
   readonly title = input('');
   readonly icon = input<string | null>(null);

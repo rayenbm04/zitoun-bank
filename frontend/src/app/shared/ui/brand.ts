@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { PrefsService } from '../../core/prefs.service';
 
 @Component({
   selector: 'app-logo',
@@ -6,10 +7,17 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   host: { '[class.inverse]': 'inverse()', '[class.compact]': 'compact()' },
   template: `
     <svg viewBox="0 0 40 40" aria-hidden="true" class="mark">
-      <path d="M7 33C14 26 22 17 33 7" class="tige" />
-      <ellipse cx="16" cy="22" rx="9" ry="3.6" transform="rotate(-52 16 22)" class="f1" />
-      <ellipse cx="26" cy="12" rx="8" ry="3.2" transform="rotate(-18 26 12)" class="f2" />
-      <ellipse cx="11" cy="30.5" rx="4.6" ry="5.8" class="olive" />
+      <circle cx="11.5" cy="17" r="8" class="f1" />
+      <circle cx="28.5" cy="17" r="8" class="f1" />
+      <circle cx="20" cy="11.5" r="9.5" class="f2" />
+      <path
+        d="M16 38c2.2-3.4 2.6-7 1.4-10.4L11.6 20l1.6-1.2 5.6 5.4V15h2.4v9.2l5.6-5.4 1.6 1.2-5.8 7.6C21.4 31 21.8 34.6 24 38z"
+        class="tronc"
+      />
+      <ellipse cx="9" cy="14.5" rx="1.9" ry="2.4" class="olive" />
+      <ellipse cx="25" cy="9" rx="1.9" ry="2.4" class="olive" />
+      <ellipse cx="32" cy="17.5" rx="1.9" ry="2.4" class="olive" />
+      <ellipse cx="15.5" cy="8.5" rx="1.9" ry="2.4" class="olive" />
     </svg>
     @if (!compact()) {
       <span class="nom">Zitoun Bank</span>
@@ -33,11 +41,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       height: 36px;
       flex: none;
     }
-    .tige {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
+    .tronc {
+      fill: currentColor;
     }
     .f1 {
       fill: var(--feuille);
@@ -90,7 +95,11 @@ interface Olive {
   selector: 'app-olive-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg viewBox="0 0 480 440" role="img" aria-label="Illustration d’un olivier chargé d’olives">
+    <svg
+      viewBox="0 0 480 440"
+      role="img"
+      [attr.aria-label]="p.t('Illustration d’un olivier chargé d’olives')"
+    >
       <ellipse cx="240" cy="414" rx="168" ry="14" class="ombre" />
       <path d="M150 416c30-8 60-10 90-10s62 3 92 10" class="sol" />
       <path
@@ -171,6 +180,7 @@ interface Olive {
   `,
 })
 export class OliveTree {
+  readonly p = inject(PrefsService);
   readonly feuilles: Feuille[] = [];
   readonly olives: Olive[] = [];
 
