@@ -835,4 +835,37 @@ export const AR: Record<string, string> = {
   'Fenêtres, menus': 'النوافذ، القوائم',
   '250 L à Monastir Oils, 3 400,00 TND. Le stock d’huile est à jour.':
     '250 لترا لـMonastir Oils، 3.400,00 د.ت. تم تحيين مخزون الزيت.',
+
+  // Carte du marché
+  'Carte des points de vente': 'خريطة نقاط البيع',
+  '{n} acheteurs sur la carte, avec vos parcelles et votre position.':
+    '{n} مشترين على الخريطة، مع قطعك وموقعك.',
+  'Carte des points de vente et de vos parcelles': 'خريطة نقاط البيع وقطعك',
+  'Recentrer sur moi': 'العودة إلى موقعي',
+  'Me localiser': 'تحديد موقعي',
+  'Placer une parcelle': 'وضع قطعة على الخريطة',
+  'Choisir une parcelle': 'اختر قطعة',
+  'à placer': 'غير محدّدة',
+  'Ajouter une parcelle pour la placer sur la carte': 'أضف قطعة لوضعها على الخريطة',
+  'Cliquez sur la carte à l’emplacement de « {n} ».': 'انقر على الخريطة في مكان «{n}».',
+  'Utiliser ma position': 'استعمال موقعي',
+  'Offre d’achat, prix en TND/L': 'عرض شراء، السعر بالدينار للتر',
+  'Vos parcelles': 'قطعك',
+  'Votre position': 'موقعك',
+  'À {n} km de vous': 'على بعد {n} كم منك',
+  '{t} à {r}': '{t} في {r}',
+  'Jusqu’à {n} L': 'حتى {n} لتر',
+  '{r}, {s} ha, {n} oliviers': '{r}، {s} هك، {n} زيتونة',
+  Déplacer: 'نقل',
+  'Retirer de la carte': 'إزالة من الخريطة',
+  'Parcelle non modifiée': 'لم يتم تعديل القطعة',
+  'Position refusée': 'الموقع مرفوض',
+  'La parcelle doit se trouver en Tunisie.': 'يجب أن تكون القطعة في تونس.',
+  'La position doit se trouver en Tunisie.': 'يجب أن يكون الموقع في تونس.',
+  'Parcelle non placée': 'لم يتم وضع القطعة',
+  'Parcelle placée sur la carte': 'تم وضع القطعة على الخريطة',
+  'Position indisponible': 'الموقع غير متوفّر',
+  'Votre navigateur ne permet pas la localisation.': 'متصفّحك لا يسمح بتحديد الموقع.',
+  'Autorisez la localisation dans votre navigateur puis réessayez.':
+    'اسمح بتحديد الموقع في متصفّحك ثم أعد المحاولة.',
 };

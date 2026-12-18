@@ -7,10 +7,11 @@ import { Badge } from '../../shared/ui/badge';
 import { Icon } from '../../shared/ui/icon';
 import { LineChart, Serie } from '../../shared/ui/charts';
 import { EmptyState } from '../../shared/ui/empty-state';
+import { CarteMarche } from './carte-marche';
 
 @Component({
   selector: 'app-marche',
-  imports: [RouterLink, Badge, Icon, LineChart, EmptyState],
+  imports: [RouterLink, Badge, Icon, LineChart, EmptyState, CarteMarche],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './marche.html',
   styleUrl: './marche.css',

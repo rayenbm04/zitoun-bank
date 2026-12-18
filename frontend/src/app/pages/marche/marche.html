@@ -132,6 +132,22 @@
   </div>
 }
 
+<section class="card mt-section" aria-labelledby="t-carte">
+  <div class="card-head">
+    <div>
+      <h2 id="t-carte">{{ p.t('Carte des points de vente') }}</h2>
+      <p>
+        {{
+          p.t('{n} acheteurs sur la carte, avec vos parcelles et votre position.', {
+            n: offres().length,
+          })
+        }}
+      </p>
+    </div>
+  </div>
+  <app-carte-marche [offres]="offres()" [meilleureId]="meilleure()?.id ?? null" />
+</section>
+
 <section class="card card-flush mt-section" aria-labelledby="t-offres">
   <div class="card-head">
     <div>

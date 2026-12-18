@@ -1,290 +1,246 @@
 # Zitoun Bank
 
-Plateforme web qui accompagne les agriculteurs oléicoles, du verger à la vente.
+**Plateforme de gestion d'exploitation oléicole, du verger à la vente.**
 
-> **Version quasi finale.** Toutes les pages sont réalisées et enregistrent leurs données dans MySQL via l'API Express. Les dernières améliorations prévues sont listées dans [Prochaines étapes](#prochaines-étapes).
+Zitoun Bank donne aux oléiculteurs tunisiens un espace unique pour piloter leur saison : parcelles, récoltes, passages au moulin, stocks d'huile, prix du marché et ventes. Les stocks, rendements et alertes sont recalculés en temps réel à chaque saisie, et les règles métier (stock disponible, cycle de vie d'une vente) sont appliquées côté serveur.
 
-| Dossier | Contenu |
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![JWT](https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-black)
+
+---
+
+## Sommaire
+
+- [Fonctionnalités](#fonctionnalités)
+- [Stack technique](#stack-technique)
+- [Architecture](#architecture)
+- [Démarrage rapide](#démarrage-rapide)
+- [Configuration](#configuration)
+- [API REST](#api-rest)
+- [Sécurité](#sécurité)
+- [Qualité et performances](#qualité-et-performances)
+- [Feuille de route](#feuille-de-route)
+
+---
+
+## Fonctionnalités
+
+### Pilotage de l'exploitation
+
+| Module | Description |
 |---|---|
-| `frontend/` | Application Angular : toutes les pages de l'application |
-| `backend/` | API Node.js + Express : comptes, parcelles, récoltes, pressages, offres, ventes et tâches |
-| `database/schema.sql` | Création de la base MySQL `zitoun_bank` (7 tables) et des offres du marché |
+| **Tableau de bord** | Indicateurs clés animés, flux de la saison (récolte → moulin → stock → ventes), bilan financier, activité récente, prochains travaux, météo du jour et alertes contextuelles, filtrables par période |
+| **Verger** | Gestion des parcelles dans les 24 gouvernorats (région, superficie, variété, nombre d'oliviers, état sanitaire) |
+| **Récoltes** | Saisie par parcelle, total de saison, répartition par parcelle, historique filtrable |
+| **Production d'huile** | Pressages au moulin avec calcul du rendement (densité 0,916) et courbe d'évolution |
+| **Stocks** | Huile par qualité, olives en attente de pressage, journal des mouvements entrées / sorties |
+| **Calendrier** | Planification des travaux par parcelle, tâches en retard remontées en alerte, repères saisonniers |
+
+### Commercialisation
+
+| Module | Description |
+|---|---|
+| **Marché et prix** | 32 acheteurs répartis dans toute la Tunisie, filtrables par région et qualité, meilleure offre mise en avant, écart à la moyenne |
+| **Carte interactive** | Carte Leaflet / OpenStreetMap : étiquettes de prix par point de vente, géolocalisation de l'utilisateur avec distance à chaque acheteur, placement des parcelles d'un clic ou depuis sa position GPS |
+| **Ventes** | Formulaire pré-rempli depuis une offre, contrôle du stock disponible, suivi du statut (*en attente → livrée → payée*) |
+| **Simulateur de rentabilité** | Estimation du bénéfice à partir de la récolte, du rendement, des coûts et du prix de marché ; prix de vente minimum et scénarios |
+| **Météo agricole** | Prévisions 7 jours par région (Open-Meteo) et conseils de récolte / traitement (gel, pluie, vent, chaleur) |
+
+### Expérience utilisateur
+
+- **Bilingue français / arabe**, avec mise en page de droite à gauche complète
+- **Mode sombre** et design system maison basé sur des jetons CSS
+- **Responsive** : menu latéral sur ordinateur, barre d'icônes sur tablette, navigation basse et tableaux en cartes sur mobile
+- **Accessibilité** : contrastes WCAG AA, focus clavier visible, libellés sur tous les champs, états jamais signalés par la seule couleur
+- États de chargement (squelettes), gestion des erreurs réseau avec reprise, notifications, animations respectant `prefers-reduced-motion`
 
 ---
 
-## 1. À installer (une seule fois)
+## Stack technique
 
-| Logiciel | Version | Lien | Vérification dans un terminal |
-|---|---|---|---|
-| Git | récente | https://git-scm.com | `git --version` |
-| Node.js (avec npm) | 20.19 ou plus (LTS conseillée) | https://nodejs.org | `node -v` et `npm -v` |
-| Angular CLI | 21 | `npm install -g @angular/cli` | `ng version` |
-| XAMPP (MySQL + phpMyAdmin) | récente | https://www.apachefriends.org | panneau de contrôle XAMPP |
-| VS Code (conseillé) | récente | https://code.visualstudio.com | extension « Angular Language Service » |
-
-Après une installation, fermer puis rouvrir VS Code pour que les commandes soient reconnues.
-
-Conseil : placer le projet dans un chemin court, sans espaces ni apostrophes (exemple : `D:\PROJECTS\zitoun-bank`).
+| Couche | Technologies |
+|---|---|
+| Frontend | Angular 21 (composants autonomes, signals, formulaires réactifs, lazy loading, View Transitions), TypeScript strict, CSS natif à base de jetons |
+| Backend | Node.js 20, Express 4, `mysql2` (pool, requêtes paramétrées), `jsonwebtoken`, `bcryptjs` |
+| Base de données | MySQL 8 / MariaDB : 7 tables relationnelles avec clés étrangères et suppressions en cascade |
+| Cartographie | Leaflet, fond OpenStreetMap, API de géolocalisation du navigateur |
+| Services externes | Open-Meteo (prévisions, sans clé API) |
+| Outillage | ESLint (angular-eslint, règles d'accessibilité), Prettier, script de vérification des traductions |
 
 ---
 
-## 2. Récupérer le projet (une seule fois)
-
-Le propriétaire du dépôt doit d'abord ajouter son binôme sur GitHub :
-**Settings › Collaborators › Add people**, puis le binôme accepte l'invitation reçue par e-mail.
+## Architecture
 
 ```
-cd D:\PROJECTS
+┌──────────────────────┐   HTTPS / JSON + JWT   ┌──────────────────────┐   SQL paramétré   ┌─────────┐
+│  Angular SPA         │ ─────────────────────▶ │  API Express         │ ────────────────▶ │  MySQL  │
+│  signals + services  │ ◀───────────────────── │  validation, règles  │ ◀──────────────── │         │
+└──────────┬───────────┘                        │  métier, isolation   │                   └─────────┘
+           │                                    │  par utilisateur     │
+           ▼                                    └──────────────────────┘
+      Open-Meteo
+```
+
+- **État côté client** : `DataService` charge toutes les collections de l'utilisateur en parallèle (`forkJoin`) puis expose des `signal` et des `computed` ; stocks, totaux et alertes se recalculent automatiquement après chaque mutation, sans rechargement.
+- **Règles métier côté serveur** : un pressage ne peut excéder le stock d'olives, une vente ne peut excéder le stock d'huile de la qualité vendue, une vente ne peut avancer que dans l'ordre *en attente → livrée → payée*. Les mêmes contrôles sont faits dans l'interface pour un retour immédiat.
+- **Isolation des données** : toutes les requêtes sont filtrées par l'identifiant extrait du JWT ; un utilisateur ne peut ni lire ni modifier les données d'un autre.
+
+```
+.
+├── backend/
+│   ├── src/
+│   │   ├── server.js            # point d'entrée, CORS, routes, healthcheck
+│   │   ├── db.js                # pool MySQL
+│   │   ├── outils.js            # gestion d'erreurs et validateurs partagés
+│   │   ├── middleware/auth.js   # vérification du JWT
+│   │   └── routes/              # une ressource REST par fichier
+│   └── scripts/seed.js          # compte de démonstration avec une saison complète
+├── database/
+│   └── schema.sql               # schéma idempotent + offres de marché initiales
+└── frontend/src/
+    ├── styles/                  # jetons de design, base, composants
+    └── app/
+        ├── core/                # services (auth, données, météo, préférences), i18n, garde, intercepteur
+        ├── layout/              # shell, barre latérale, barre supérieure
+        ├── shared/ui/           # bibliothèque de composants (KPI, badge, modale, toast, graphiques…)
+        └── pages/               # une fonctionnalité par dossier, chargée à la demande
+```
+
+---
+
+## Démarrage rapide
+
+**Prérequis** : Node.js ≥ 20.19, npm, et un serveur MySQL 8 ou MariaDB (par exemple via XAMPP).
+
+```bash
 git clone https://github.com/rayenbm04/zitoun-bank.git
 cd zitoun-bank
 ```
 
----
+**1. Base de données**
 
-## 3. Créer la base de données (une seule fois)
-
-1. Ouvrir le panneau **XAMPP** et cliquer sur **Start** pour **Apache** et **MySQL**.
-2. Ouvrir http://localhost/phpmyadmin
-3. Onglet **Importer** › choisir le fichier `database/schema.sql` › **Exécuter**.
-
-La base `zitoun_bank` est créée avec ses tables : `users`, `parcelles`, `recoltes`, `pressages`, `offres`, `ventes` et `taches`.
-Le fichier peut être réimporté sans risque après une mise à jour : les tables existantes et leurs données sont conservées, seules les nouvelles tables sont ajoutées.
-Chaque membre du binôme a **sa propre base sur son PC** : un compte créé chez l'un n'existe pas chez l'autre.
-
----
-
-## 4. Configurer et lancer le backend
-
-Dans un terminal VS Code :
-
+```bash
+mysql -u root -p < database/schema.sql
 ```
+
+(ou import de `database/schema.sql` depuis phpMyAdmin). Le script est idempotent : il peut être rejoué après une mise à jour sans perte de données utilisateur (il migre les tables existantes et rafraîchit les offres du marché, qui sont des données de référence).
+
+**2. API**
+
+```bash
 cd backend
 npm install
-copy .env.example .env
-npm run dev
+cp .env.example .env      # puis renseigner JWT_SECRET (voir Configuration)
+npm run seed              # optionnel : crée un compte de démonstration
+npm run dev               # http://localhost:3000
 ```
 
-- `npm install` et `copy .env.example .env` ne sont à faire que la première fois.
-- Ouvrir le fichier `backend/.env` et remplacer la valeur de `JWT_SECRET` par une longue chaîne au hasard.
-- Avec XAMPP, MySQL utilise par défaut l'utilisateur `root` **sans mot de passe** : rien d'autre à changer.
-- Le fichier `.env` n'est **jamais** envoyé sur GitHub : chacun garde le sien.
+Vérification : `GET http://localhost:3000/api/health` renvoie `{"api":"ok","database":"ok"}`.
 
-Vérification : http://localhost:3000/api/health doit afficher `{"api":"ok","database":"ok"}`.
+**3. Application web**
 
-Pour avoir tout de suite une exploitation remplie (parcelles, récoltes, pressages, ventes, tâches), lancer une fois dans un autre terminal :
-
-```
-cd backend
-npm run seed
-```
-
-Puis se connecter avec **demo@zitounbank.tn** / **demo12345**. La commande peut être relancée : elle remet le compte de démonstration à zéro.
-
-Laisser ce terminal ouvert.
-
----
-
-## 5. Lancer le frontend
-
-Dans un **deuxième** terminal VS Code :
-
-```
+```bash
 cd frontend
 npm install
-npm start
+npm start                 # http://localhost:4200
 ```
 
-(`npm install` la première fois, et à nouveau après cette mise à jour : les polices sont maintenant des paquets npm.)
-
-Ouvrir http://localhost:4200 : la page d'accueil s'affiche. Se connecter avec le compte de démonstration, ou cliquer sur **Créer un compte** pour partir d'une exploitation vide.
+**Compte de démonstration** (après `npm run seed`) : `demo@zitounbank.tn` / `demo12345`. La commande réinitialise ce compte à chaque exécution.
 
 ---
 
-## 6. Chaque séance de travail
+## Configuration
 
-1. XAMPP : **Start** sur MySQL (et Apache si besoin de phpMyAdmin).
-2. Récupérer le travail du binôme : `git pull`
-3. Si `package.json` a changé : refaire `npm install` dans le dossier concerné.
-4. Terminal 1 : `cd backend` puis `npm run dev`
-5. Terminal 2 : `cd frontend` puis `npm start`
+Variables d'environnement de l'API (`backend/.env`) :
 
-Pour partager ses modifications :
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `PORT` | `3000` | Port d'écoute de l'API |
+| `CLIENT_URL` | `http://localhost:4200` | Origine autorisée par CORS |
+| `DB_HOST` / `DB_PORT` | `localhost` / `3306` | Serveur MySQL |
+| `DB_USER` / `DB_PASSWORD` | `root` / *(vide)* | Identifiants MySQL |
+| `DB_NAME` | `zitoun_bank` | Base de données |
+| `JWT_SECRET` | **obligatoire** | Clé de signature des jetons ; l'API refuse de démarrer sans elle |
+| `JWT_EXPIRES_IN` | `7d` | Durée de validité d'une session |
 
+Générer un secret robuste :
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
-git add .
-git commit -m "Description courte du changement"
-git pull
-git push
-```
 
-Règles pour éviter les conflits :
-- toujours faire `git pull` avant de commencer et avant `git push` ;
-- se répartir les fichiers (par exemple, chacun ses pages dans `frontend/src/app/pages/`) ;
-- faire des petits commits fréquents avec un message clair.
+L'URL de l'API utilisée par le frontend est définie dans `frontend/src/app/core/config.ts`.
 
 ---
 
-## 7. Problèmes fréquents
+## API REST
 
-| Problème | Solution |
-|---|---|
-| `ng`, `node` ou `git` « n'est pas reconnu » | Installer le logiciel, puis fermer et rouvrir VS Code |
-| `"database":"erreur"` sur /api/health | MySQL n'est pas démarré dans XAMPP, ou la base n'a pas été importée (étape 3) |
-| MySQL ne démarre pas dans XAMPP (port 3306) | Un autre MySQL tourne déjà : l'arrêter, ou changer `DB_PORT` dans `backend/.env` |
-| « Impossible de joindre le serveur » sur la page de connexion | Le backend n'est pas lancé (étape 4) |
-| « Impossible de charger vos données » dans l'espace agriculteur | Le backend ou MySQL est arrêté, ou `schema.sql` n'a pas été réimporté après une mise à jour (étape 3) |
-| La page Météo affiche « Météo indisponible » | Pas de connexion internet : les prévisions viennent du service en ligne Open-Meteo |
-| `JWT_SECRET manquant` au lancement du backend | Le fichier `backend/.env` n'a pas été créé (étape 4) |
-| Erreurs pendant `npm install` | Vérifier `node -v` (20.19 minimum), supprimer le dossier `node_modules` et relancer `npm install` |
-| Le port 4200 est déjà utilisé | `npm start -- --port 4201` |
+Toutes les routes, sauf `register`, `login` et `health`, exigent l'en-tête `Authorization: Bearer <token>`. Les erreurs sont renvoyées sous la forme `{ "message": "..." }` avec le code HTTP approprié (400, 401, 404, 409, 500).
+
+| Méthode | Route | Description |
+|---|---|---|
+| `POST` | `/api/auth/register` | Création de compte, renvoie un JWT |
+| `POST` | `/api/auth/login` | Authentification, renvoie un JWT |
+| `GET` / `PUT` | `/api/auth/me` | Lecture / mise à jour du profil |
+| `PUT` | `/api/auth/password` | Changement de mot de passe (ancien mot de passe requis) |
+| `GET` / `POST` | `/api/parcelles` | Liste / création de parcelles |
+| `PUT` / `DELETE` | `/api/parcelles/:id` | Modification / suppression d'une parcelle |
+| `PATCH` | `/api/parcelles/:id/position` | Position GPS de la parcelle sur la carte (`null` pour la retirer) |
+| `GET` / `POST` | `/api/recoltes` | Liste / saisie de récoltes |
+| `GET` / `POST` | `/api/pressages` | Liste / saisie de pressages (contrôle du stock d'olives) |
+| `GET` | `/api/offres` | Offres d'achat du marché, avec coordonnées du point de vente |
+| `GET` / `POST` | `/api/ventes` | Liste / création de ventes (contrôle du stock d'huile) |
+| `PATCH` | `/api/ventes/:id` | Avancement du statut : `Livrée`, puis `Payée` |
+| `GET` / `POST` | `/api/taches` | Liste / création de tâches |
+| `PATCH` / `DELETE` | `/api/taches/:id` | Marquer comme faite / supprimer |
+| `GET` | `/api/health` | État de l'API et de la connexion à la base |
 
 ---
 
-## Choix du framework
+## Sécurité
 
-| Couche | Choix | Pourquoi |
-|---|---|---|
-| Frontend | **Angular 21** (composants autonomes, signaux) | Composants réutilisables, routage intégré (pages protégées par un garde), formulaires réactifs avec validation, structure imposée qui garde le code propre à deux |
-| Backend | **Node.js + Express** | Même langage (JavaScript) que le frontend, léger, rapide à mettre en place pour une API REST |
-| Base de données | **MySQL** (XAMPP) | Base relationnelle adaptée à des données liées (comptes, parcelles, récoltes, ventes) |
-| Style | **CSS natif** avec variables (jetons de design) | La charte graphique (couleurs, typographies, rayons, ombres) est définie une seule fois dans `frontend/src/styles/tokens.css` ; mode sombre et arabe sans bibliothèque |
-| Polices | **DM Sans, Playfair Display, Noto Kufi Arabic** via `@fontsource` | Hébergées avec l'application : rien n'est chargé depuis un service externe |
+- Mots de passe hachés avec **bcrypt** (jamais stockés ni renvoyés en clair)
+- Authentification **JWT** sans état, expiration configurable, déconnexion automatique côté client sur réponse 401
+- **Requêtes SQL paramétrées** sur l'ensemble de l'API (protection contre l'injection SQL)
+- **Validation systématique** des entrées côté serveur (types, bornes, listes de valeurs autorisées, dates réelles)
+- **Isolation multi-utilisateur** : chaque requête est restreinte à `user_id`
+- **CORS** limité à l'origine du client ; le jeton n'est jamais transmis aux services tiers (Open-Meteo)
+- Secrets hors du dépôt (`.env` ignoré par Git, `.env.example` fourni)
 
-## Fonctionnalités développées
+---
 
-Le parcours principal est : **Accueil › Se connecter › Tableau de bord › Marché et prix › Vendre**. Les autres pages couvrent le suivi de la production, du verger jusqu'au stock d'huile.
+## Qualité et performances
 
-| Page | Route | Ce qu'on peut faire | Données |
-|---|---|---|---|
-| Accueil | `/` | Présentation, fonctionnalités, étapes, à propos, formulaire de contact validé | Statique (envoi du formulaire simulé) |
-| Authentification | `/connexion`, `/inscription` | Inscription avec validation en direct, connexion, affichage du mot de passe, erreurs sous les champs | **API + MySQL** |
-| Mot de passe oublié | `/mot-de-passe-oublie` | Saisie de l'e-mail validée, message de confirmation | Envoi de l'e-mail simulé |
-| Tableau de bord | `/tableau-de-bord` | 4 indicateurs, météo du jour, courbe des prix, alertes (tâches en retard, stock bas, meilleur prix, olives à presser), dernières ventes | **API + MySQL** |
-| Calendrier | `/calendrier` | Calendrier mensuel des travaux, ajout de tâches par parcelle, liste des tâches à faire et en retard (signalées dans les alertes), repères saisonniers de l'olivier | **API + MySQL** |
-| Météo | `/meteo` | Prévisions sur 7 jours par région, conseils pour la récolte et les traitements (gel, pluie, vent fort, chaleur), météo du jour sur le tableau de bord | **API externe** Open-Meteo |
-| Verger | `/verger` | Liste des parcelles (superficie, variété, nombre d'oliviers, état), ajout, modification et suppression d'une parcelle | **API + MySQL** |
-| Récoltes | `/recoltes` | Saisie d'une récolte, total de la saison, récolte par parcelle, historique filtrable | **API + MySQL** |
-| Production d'huile | `/production` | Saisie d'un pressage au moulin, rendement calculé, historique, courbe d'évolution du rendement | **API + MySQL** |
-| Stocks | `/stocks` | Stock d'huile par qualité, olives en attente du moulin, mouvements d'entrée et de sortie, oliviers par parcelle | **API + MySQL** |
-| Marché et prix | `/marche` | Filtres région et qualité, tri, meilleure offre mise en avant, écart à la moyenne, bouton « Vendre » | **API + MySQL** |
-| Ventes | `/ventes` | Formulaire pré-rempli depuis le marché, total calculé en direct, contrôle du stock, historique filtrable | **API + MySQL** |
-| Simulateur de rentabilité | `/simulateur` | Estimation du bénéfice à partir de la récolte, du rendement, du prix du marché et des coûts ; prix minimum de vente et scénarios de prix | Calcul en direct |
-| Profil et paramètres | `/profil` | Modifier ses informations, changer son mot de passe, choisir la langue et le mode sombre | **API + MySQL** |
-| Charte graphique | `/charte` | Couleurs, typographie, boutons, champs, badges, alertes et icônes utilisés dans l'application | Statique |
-| Page introuvable | toute autre adresse | Page 404 avec retour à l'accueil ou au tableau de bord | Statique |
+```bash
+cd frontend
+npm run lint            # ESLint : TypeScript, Angular et accessibilité des templates
+npm run format:check    # Prettier
+npm run i18n:check      # vérifie que chaque libellé possède sa traduction arabe
+npm run build           # build de production
+```
 
-La page Météo appelle l'API publique Open-Meteo (gratuite, sans clé) depuis le navigateur ; le jeton de connexion n'est envoyé qu'à notre propre API.
+- Chaque page est un chunk chargé à la demande
+- Aucune image matricielle : logo, illustrations et icônes en SVG
+- Polices auto-hébergées (`@fontsource`), aucun appel tiers au démarrage
+- Prévisions météo mises en cache 30 minutes
 
-`DataService` (`frontend/src/app/core/data.service.ts`) charge toutes les listes de l'utilisateur connecté en parallèle dès la connexion, puis garde les données dans des signaux : les stocks, totaux et alertes se recalculent seuls après chaque ajout ou modification. Pendant le chargement, les pages affichent des squelettes ; si l'API ne répond pas, un message propose de réessayer. Seul l'historique des prix sur 6 mois (courbe du tableau de bord) reste une donnée fixe indicative.
-
-### Fonctionnalités du backend (API Express + MySQL)
-
-Le backend gère les comptes (`backend/src/routes/auth.js`) et toutes les données de l'exploitation (un fichier par table dans `backend/src/routes/`) :
-
-| Fonctionnalité | Route | Fonctionnement |
-|---|---|---|
-| **Inscription** | `POST /api/auth/register` | Vérifie les champs (nom, prénom, e-mail valide, mot de passe de 8 caractères minimum), refuse un e-mail déjà utilisé (erreur 409), hache le mot de passe avec **bcrypt**, enregistre le compte dans la table `users`, puis renvoie un jeton de connexion **JWT** |
-| **Connexion** | `POST /api/auth/login` | Retrouve le compte par son e-mail, compare le mot de passe saisi avec l'empreinte bcrypt, puis renvoie un jeton JWT valable 7 jours (erreur 401 si l'e-mail ou le mot de passe est incorrect) |
-| **Modification du profil** | `PUT /api/auth/me` | Jeton requis. Vérifie les champs obligatoires et l'e-mail, refuse un e-mail déjà utilisé par un autre compte (erreur 409), puis met à jour la table `users` |
-| **Changement de mot de passe** | `PUT /api/auth/password` | Jeton requis. Vérifie le mot de passe actuel avec bcrypt, exige 8 caractères minimum pour le nouveau, puis enregistre sa nouvelle empreinte bcrypt |
-| **Parcelles** | `/api/parcelles` | Lister, ajouter, modifier, supprimer ; région, variété et état contrôlés |
-| **Récoltes** | `/api/recoltes` | Lister et ajouter ; la parcelle doit appartenir à l'agriculteur |
-| **Pressages** | `/api/pressages` | Lister et ajouter ; refusé si les olives demandées dépassent le stock (récolté − déjà pressé) |
-| **Offres du marché** | `/api/offres` | Offres des acheteurs, communes à tous les agriculteurs |
-| **Ventes** | `/api/ventes` | Lister et ajouter ; refusée si la quantité dépasse le stock d'huile de la qualité vendue |
-| **Tâches** | `/api/taches` | Lister, ajouter, cocher comme faite, supprimer |
-
-Chaque route vérifie les données reçues (et renvoie un message clair en cas d'erreur 400), filtre toujours sur l'utilisateur connecté (un agriculteur ne voit jamais les données d'un autre) et répond 404 si l'élément n'existe pas. Les contrôles de stock sont faits à la fois dans l'interface et sur le serveur.
-
-Côté frontend, le jeton est gardé dans le navigateur et ajouté automatiquement à chaque requête par un intercepteur (`Authorization: Bearer …`). Les pages de l'espace agriculteur sont protégées par un garde de route : sans connexion, l'utilisateur est renvoyé vers `/connexion`.
-Les mots de passe ne sont jamais stockés en clair et les requêtes SQL sont paramétrées (protection contre les injections SQL).
-
-Qualité de l'interface :
-- responsive : ordinateur (menu latéral), tablette 768 px (barre d'icônes), mobile 390 px (barre de navigation en bas, tableaux transformés en cartes) ;
-- mode sombre et version arabe de droite à gauche (bouton FR / ع et lune dans la barre du haut) ;
-- accessibilité : contrastes WCAG AA vérifiés, focus clavier visible, libellés sur tous les champs, badges et alertes avec texte + icône (jamais la couleur seule) ;
-- compatibilité navigateurs : application testée sur Microsoft Edge et Opera, toutes les pages fonctionnent correctement ;
-- animations légères : transition en fondu entre les pages (View Transitions d'Angular) et apparition douce des cartes, désactivées si le système demande de réduire les animations ;
-- états de chargement et d'erreur : squelettes pendant le chargement, boutons désactivés pendant l'envoi, messages d'erreur de l'API affichés dans des notifications.
-
-## Qualité du code et performances
-
-| Outil | Commande (dans `frontend/`) | Rôle |
-|---|---|---|
-| **ESLint** (angular-eslint) | `npm run lint` | Règles TypeScript et Angular, plus l'accessibilité des templates ; le projet passe sans erreur |
-| **Prettier** | `npm run format` | Mise en forme identique dans tous les fichiers (`.prettierrc`) ; `npm run format:check` vérifie sans modifier |
-
-Optimisations :
-- chargement à la demande (lazy loading) : chaque page est un fichier JavaScript séparé, téléchargé seulement quand on l'ouvre ;
-- aucune image lourde : logo, illustrations et icônes sont des SVG dessinés dans le code ;
-- polices hébergées avec l'application, aucun appel à un service externe au démarrage ;
-- les prévisions météo sont gardées 30 minutes en mémoire pour éviter les appels répétés.
-
-Score **Lighthouse** de la version de production (`ng build`), mesuré en mode mobile :
+Scores **Lighthouse** (build de production, profil mobile) :
 
 | Page | Performance | Accessibilité | Bonnes pratiques | SEO |
-|---|---|---|---|---|
+|---|:-:|:-:|:-:|:-:|
 | Accueil | 92 | 100 | 100 | 100 |
 | Connexion | 94 | 100 | 100 | 100 |
 
-## Méthode de travail
+---
 
-Une branche par fonctionnalité, fusionnée dans `main` quand elle est terminée :
+## Feuille de route
 
-```
-git checkout main
-git pull
-git checkout -b feature/nom-de-la-fonctionnalite
-git add .
-git commit -m "Description courte"
-git push -u origin feature/nom-de-la-fonctionnalite
-```
-
-Puis ouvrir une Pull Request sur GitHub vers `main`.
-
-## Organisation du code
-
-```
-frontend/src/
-  styles/          tokens.css (charte), base.css, components.css (boutons, champs, tableaux…)
-  app/core/        services : authentification, données, météo, préférences (langue, thème), traductions
-  app/layout/      shell (mise en page), sidebar (menu latéral), topbar (barre du haut)
-  app/shared/ui/   composants réutilisables : icon, kpi-card, badge, alert, field, modal, toast,
-                   empty-state, charts (courbe, histogramme), brand (logo, illustrations)
-  app/pages/       une page par dossier (accueil, auth, dashboard, calendrier, meteo, verger, recoltes, production,
-                   stocks, marche, ventes, simulateur, profil, charte, introuvable)
-backend/src/       server.js, db.js, outils.js (validation), middleware/auth.js (jeton)
-backend/src/routes auth, parcelles, recoltes, pressages, offres, ventes, taches
-backend/scripts/   seed.js (compte de démonstration)
-database/          schema.sql
-```
-
-## Routes de l'API
-
-| Méthode | URL | Rôle |
-|---|---|---|
-| POST | `/api/auth/register` | Créer un compte |
-| POST | `/api/auth/login` | Se connecter (renvoie un jeton JWT) |
-| GET | `/api/auth/me` | Utilisateur connecté (jeton requis) |
-| PUT | `/api/auth/me` | Modifier ses informations (jeton requis, utilisée par la page Profil) |
-| PUT | `/api/auth/password` | Changer son mot de passe (jeton requis, utilisée par la page Profil) |
-| GET, POST | `/api/parcelles` | Lister / ajouter des parcelles |
-| PUT, DELETE | `/api/parcelles/:id` | Modifier / supprimer une parcelle |
-| GET, POST | `/api/recoltes` | Lister / ajouter des récoltes |
-| GET, POST | `/api/pressages` | Lister / ajouter des pressages |
-| GET | `/api/offres` | Offres des acheteurs |
-| GET, POST | `/api/ventes` | Lister / ajouter des ventes |
-| GET, POST | `/api/taches` | Lister / ajouter des tâches |
-| PATCH, DELETE | `/api/taches/:id` | Cocher comme faite / supprimer une tâche |
-| GET | `/api/health` | État de l'API et de la base |
-
-Toutes les routes sauf `register`, `login` et `health` demandent le jeton (`Authorization: Bearer …`).
-
-## Prochaines étapes
-
-| Amélioration | À faire |
-|---|---|
-| Mot de passe oublié | Envoi réel d'un e-mail avec un lien de réinitialisation |
-| Ventes | Changer le statut d'une vente (en attente, livrée, payée) depuis l'historique |
-| Historique des prix | Table des prix mensuels alimentée par les offres, à la place des valeurs fixes |
-| Déploiement | Mettre en ligne l'API, la base et le frontend pour une démonstration publique |
+- [ ] Réinitialisation du mot de passe par e-mail (lien signé à usage unique)
+- [ ] Historique des prix alimenté par les offres réelles plutôt que par une série de référence
+- [ ] Transactions SQL autour des contrôles de stock pour éliminer les accès concurrents
+- [ ] Tests automatisés (API avec Supertest, composants avec Vitest)
+- [ ] Conteneurisation (Docker Compose) et déploiement continu

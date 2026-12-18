@@ -7,7 +7,12 @@ const router = express.Router();
 // Toutes les requêtes filtrent sur user_id : chaque agriculteur ne voit que ses propres données.
 router.use(requireAuth);
 
-const REGIONS = ['Sfax', 'Sousse', 'Monastir', 'Mahdia', 'Kairouan'];
+// Les 24 gouvernorats de Tunisie (même liste que frontend/src/app/core/models.ts).
+const REGIONS = [
+  'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
+  'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'Manouba', 'Médenine', 'Monastir', 'Nabeul',
+  'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan',
+];
 const VARIETES = ['Chemlali', 'Chetoui'];
 const ETATS = ['Bon', 'Moyen', 'À surveiller'];
 
@@ -20,6 +25,8 @@ function versParcelle(row) {
     variete: row.variete,
     nbOliviers: row.nb_oliviers,
     etat: row.etat,
+    latitude: row.latitude,
+    longitude: row.longitude,
   };
 }
 
@@ -68,6 +75,22 @@ router.put('/:id', route(async (req, res) => {
   const [result] = await pool.query(
     'UPDATE parcelles SET nom = ?, region = ?, superficie_ha = ?, variete = ?, nb_oliviers = ?, etat = ? WHERE id = ? AND user_id = ?',
     [p.nom, p.region, p.superficieHa, p.variete, p.nbOliviers, p.etat, req.params.id, req.userId]
+  );
+  if (result.affectedRows === 0) return res.status(404).json({ message: 'Parcelle introuvable.' });
+  res.json(await trouver(req.params.id, req.userId));
+}));
+
+/** Place (ou retire, avec null) une parcelle sur la carte ; limité au territoire tunisien. */
+router.patch('/:id/position', route(async (req, res) => {
+  const { latitude, longitude } = req.body;
+  const retirer = latitude === null && longitude === null;
+  const valide =
+    typeof latitude === 'number' && typeof longitude === 'number' &&
+    latitude >= 30 && latitude <= 37.6 && longitude >= 7.4 && longitude <= 11.7;
+  if (!retirer && !valide) return res.status(400).json({ message: 'La position doit se trouver en Tunisie.' });
+  const [result] = await pool.query(
+    'UPDATE parcelles SET latitude = ?, longitude = ? WHERE id = ? AND user_id = ?',
+    [latitude, longitude, req.params.id, req.userId]
   );
   if (result.affectedRows === 0) return res.status(404).json({ message: 'Parcelle introuvable.' });
   res.json(await trouver(req.params.id, req.userId));
