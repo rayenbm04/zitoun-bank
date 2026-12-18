@@ -22,14 +22,14 @@ async function main() {
   const u = user.insertId;
 
   const parcelles = [
-    ['Henchir El Ain', 'Sfax', 4, 'Chemlali', 180, 'Bon'],
-    ['Bled Jedd', 'Sfax', 2.5, 'Chemlali', 90, 'Moyen'],
-    ['Parcelle Nord', 'Mahdia', 1.5, 'Chetoui', 30, 'À surveiller'],
+    ['Henchir El Ain', 'Sfax', 4, 'Chemlali', 180, 'Bon', 34.8125, 10.5480],
+    ['Bled Jedd', 'Sfax', 2.5, 'Chemlali', 90, 'Moyen', 34.6620, 10.5910],
+    ['Parcelle Nord', 'Mahdia', 1.5, 'Chetoui', 30, 'À surveiller', null, null],
   ];
   const ids = [];
   for (const p of parcelles) {
     const [r] = await pool.query(
-      'INSERT INTO parcelles (user_id, nom, region, superficie_ha, variete, nb_oliviers, etat) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO parcelles (user_id, nom, region, superficie_ha, variete, nb_oliviers, etat, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [u, ...p]
     );
     ids.push(r.insertId);
@@ -54,9 +54,9 @@ async function main() {
   }
 
   const ventes = [
-    [15, 'Coopérative Ennour', 'Extra vierge', 400, 13.1, 'Payée'],
-    [7, 'Monastir Oils', 'Extra vierge', 250, 13.6, 'Livrée'],
-    [2, 'Huilerie El Amal', 'Vierge', 40, 10.9, 'En attente'],
+    [15, 'Coopérative Ennour', 'Extra vierge', 400, 10.4, 'Payée'],
+    [7, 'Monastir Oils', 'Extra vierge', 250, 10.9, 'Livrée'],
+    [2, 'Huilerie El Amal', 'Vierge', 40, 8.7, 'En attente'],
   ];
   for (const [jours, acheteur, qualite, litres, prix, statut] of ventes) {
     await pool.query(

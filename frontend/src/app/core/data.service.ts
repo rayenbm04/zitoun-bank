@@ -87,12 +87,12 @@ export class DataService {
 
   readonly historiquePrix = signal<PointPrix[]>(
     [
-      [14.6, 11.9, 8.2],
-      [14.1, 11.5, 8.0],
-      [13.4, 11.0, 7.6],
-      [12.9, 10.6, 7.3],
-      [13.2, 10.8, 7.5],
-      [13.6, 11.1, 7.6],
+      [12.8, 10.9, 7.9],
+      [12.6, 10.7, 7.8],
+      [12.2, 10.3, 7.5],
+      [11.6, 9.8, 7.2],
+      [10.9, 9.1, 6.8],
+      [10.5, 8.6, 6.5],
     ].map(([e, v, o], i) => {
       const d = new Date();
       d.setDate(1);
@@ -359,7 +359,10 @@ export class DataService {
     return this.parcelles().find((p) => p.id === id)?.nom ?? this.p.t('Parcelle supprimée');
   }
 
-  async enregistrerParcelle(p: Omit<Parcelle, 'id'>, id?: number): Promise<string | null> {
+  async enregistrerParcelle(
+    p: Omit<Parcelle, 'id' | 'latitude' | 'longitude'>,
+    id?: number,
+  ): Promise<string | null> {
     try {
       const requete = id
         ? this.http.put<Parcelle>(`${API_URL}/parcelles/${id}`, p)
@@ -368,6 +371,25 @@ export class DataService {
       this.parcelles.update((list) =>
         id ? list.map((x) => (x.id === id ? enregistree : x)) : [...list, enregistree],
       );
+      return null;
+    } catch (e) {
+      return messageErreur(e);
+    }
+  }
+
+  /** Place une parcelle sur la carte du marché (ou l’en retire avec null). */
+  async placerParcelle(
+    id: number,
+    position: { lat: number; lng: number } | null,
+  ): Promise<string | null> {
+    try {
+      const modifiee = await firstValueFrom(
+        this.http.patch<Parcelle>(`${API_URL}/parcelles/${id}/position`, {
+          latitude: position?.lat ?? null,
+          longitude: position?.lng ?? null,
+        }),
+      );
+      this.parcelles.update((list) => list.map((x) => (x.id === id ? modifiee : x)));
       return null;
     } catch (e) {
       return messageErreur(e);

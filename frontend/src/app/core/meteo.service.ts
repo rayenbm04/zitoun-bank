@@ -5,11 +5,30 @@ import { REGIONS, Region } from './models';
 import { PrefsService } from './prefs.service';
 
 export const COORDONNEES: Record<Region, { lat: number; lon: number }> = {
-  Sfax: { lat: 34.74, lon: 10.76 },
-  Sousse: { lat: 35.83, lon: 10.64 },
-  Monastir: { lat: 35.78, lon: 10.83 },
-  Mahdia: { lat: 35.5, lon: 11.06 },
+  Ariana: { lat: 36.86, lon: 10.19 },
+  Béja: { lat: 36.73, lon: 9.18 },
+  'Ben Arous': { lat: 36.75, lon: 10.23 },
+  Bizerte: { lat: 37.27, lon: 9.87 },
+  Gabès: { lat: 33.88, lon: 10.1 },
+  Gafsa: { lat: 34.43, lon: 8.78 },
+  Jendouba: { lat: 36.5, lon: 8.78 },
   Kairouan: { lat: 35.68, lon: 10.1 },
+  Kasserine: { lat: 35.17, lon: 8.83 },
+  Kébili: { lat: 33.7, lon: 8.97 },
+  'Le Kef': { lat: 36.17, lon: 8.7 },
+  Mahdia: { lat: 35.5, lon: 11.06 },
+  Manouba: { lat: 36.81, lon: 10.1 },
+  Médenine: { lat: 33.35, lon: 10.5 },
+  Monastir: { lat: 35.78, lon: 10.83 },
+  Nabeul: { lat: 36.45, lon: 10.73 },
+  Sfax: { lat: 34.74, lon: 10.76 },
+  'Sidi Bouzid': { lat: 35.04, lon: 9.48 },
+  Siliana: { lat: 36.08, lon: 9.37 },
+  Sousse: { lat: 35.83, lon: 10.64 },
+  Tataouine: { lat: 32.93, lon: 10.45 },
+  Tozeur: { lat: 33.92, lon: 8.13 },
+  Tunis: { lat: 36.81, lon: 10.18 },
+  Zaghouan: { lat: 36.4, lon: 10.14 },
 };
 
 export interface JourMeteo {

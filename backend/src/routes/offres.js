@@ -17,6 +17,8 @@ function versOffre(row) {
     prixParL: row.prix_par_l,
     quantiteMaxL: row.quantite_max_l,
     date: row.date,
+    latitude: row.latitude,
+    longitude: row.longitude,
   };
 }
 

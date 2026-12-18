@@ -6,12 +6,18 @@
       )
     }}
   </p>
-  <div class="chips" role="group" [attr.aria-label]="p.t('Choisir la région')">
-    @for (r of regions; track r) {
-      <button type="button" class="chip" [attr.aria-pressed]="region() === r" (click)="choisir(r)">
-        {{ p.t(r) }}
-      </button>
-    }
+  <div class="choix-region">
+    <label for="m-region" class="field-label">{{ p.t('Choisir la région') }}</label>
+    <select
+      id="m-region"
+      class="input"
+      [value]="region()"
+      (change)="choisir($any($event.target).value)"
+    >
+      @for (r of regions; track r) {
+        <option [value]="r">{{ p.t(r) }}</option>
+      }
+    </select>
   </div>
 </div>
 

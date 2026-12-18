@@ -8,7 +8,33 @@ export interface User {
   createdAt: string;
 }
 
-export const REGIONS = ['Sfax', 'Sousse', 'Monastir', 'Mahdia', 'Kairouan'] as const;
+/** Les 24 gouvernorats de Tunisie (même liste que backend/src/routes/parcelles.js). */
+export const REGIONS = [
+  'Ariana',
+  'Béja',
+  'Ben Arous',
+  'Bizerte',
+  'Gabès',
+  'Gafsa',
+  'Jendouba',
+  'Kairouan',
+  'Kasserine',
+  'Kébili',
+  'Le Kef',
+  'Mahdia',
+  'Manouba',
+  'Médenine',
+  'Monastir',
+  'Nabeul',
+  'Sfax',
+  'Sidi Bouzid',
+  'Siliana',
+  'Sousse',
+  'Tataouine',
+  'Tozeur',
+  'Tunis',
+  'Zaghouan',
+] as const;
 export type Region = (typeof REGIONS)[number];
 
 export const VARIETES = ['Chemlali', 'Chetoui'] as const;
@@ -49,6 +75,8 @@ export interface Parcelle {
   variete: Variete;
   nbOliviers: number;
   etat: EtatParcelle;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface Recolte {
@@ -76,6 +104,8 @@ export interface Offre {
   prixParL: number;
   quantiteMaxL: number;
   date: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface Vente {
