@@ -11,6 +11,9 @@ Zitoun Bank donne aux oléiculteurs tunisiens un espace unique pour piloter leur
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT%20%2B%20bcrypt-black)
 
+> [!IMPORTANT]
+> **Pour l'évaluation :** la section [Voir la base de données évoluer en direct](#voir-la-base-de-données-évoluer-en-direct) explique pas à pas comment observer, dans phpMyAdmin, chaque action de l'application s'enregistrer dans MySQL.
+
 ---
 
 ## Sommaire
@@ -19,6 +22,7 @@ Zitoun Bank donne aux oléiculteurs tunisiens un espace unique pour piloter leur
 - [Stack technique](#stack-technique)
 - [Architecture](#architecture)
 - [Démarrage rapide](#démarrage-rapide)
+- [**Voir la base de données évoluer en direct**](#voir-la-base-de-données-évoluer-en-direct) ⚠️ important
 - [Configuration](#configuration)
 - [API REST](#api-rest)
 - [Sécurité](#sécurité)
@@ -150,6 +154,106 @@ npm start                 # http://localhost:4200
 ```
 
 **Compte de démonstration** (après `npm run seed`) : `demo@zitounbank.tn` / `demo12345`. La commande réinitialise ce compte à chaque exécution.
+
+---
+
+## Voir la base de données évoluer en direct
+
+> [!IMPORTANT]
+> Cette démonstration prouve que **chaque action faite dans l'application est enregistrée dans MySQL** : rien n'est simulé côté navigateur. Elle prend une dizaine de minutes et se fait entièrement en local, avec phpMyAdmin (fourni avec XAMPP).
+
+### 1. Préparer l'environnement
+
+1. Ouvrir le panneau de contrôle **XAMPP** et cliquer sur **Start** pour **Apache** et **MySQL** (Apache sert phpMyAdmin, MySQL héberge la base).
+2. Si ce n'est pas déjà fait, importer `database/schema.sql` (voir [Démarrage rapide](#démarrage-rapide), étape 1).
+3. Lancer l'API dans un premier terminal :
+   ```bash
+   cd backend
+   npm run seed     # remet le compte de démonstration dans un état connu
+   npm run dev
+   ```
+4. Lancer l'application dans un second terminal :
+   ```bash
+   cd frontend
+   npm start
+   ```
+5. Vérifier la connexion entre l'API et la base : http://localhost:3000/api/health doit afficher `{"api":"ok","database":"ok"}`.
+
+### 2. Disposer les deux fenêtres côte à côte
+
+| Moitié gauche de l'écran | Moitié droite de l'écran |
+|---|---|
+| L'application : http://localhost:4200, connecté avec `demo@zitounbank.tn` / `demo12345` | phpMyAdmin : http://localhost/phpmyadmin, base **`zitoun_bank`** dans la colonne de gauche |
+
+Sous Windows : cliquer sur une fenêtre puis `Windows + ←`, l'autre puis `Windows + →`.
+
+Dans phpMyAdmin, la base contient 7 tables :
+
+| Table | Ce qu'elle contient | Page de l'application |
+|---|---|---|
+| `users` | Comptes (mot de passe haché par bcrypt) | Inscription, Profil |
+| `parcelles` | Parcelles, avec leur position GPS | Verger, Marché et prix (carte) |
+| `recoltes` | Récoltes par parcelle | Récoltes |
+| `pressages` | Passages au moulin | Production d'huile |
+| `offres` | Offres des acheteurs, avec coordonnées | Marché et prix |
+| `ventes` | Ventes et leur statut | Ventes |
+| `taches` | Travaux planifiés | Calendrier |
+
+### 3. Afficher les dernières lignes en premier
+
+Pour chaque table observée, le plus lisible est d'ouvrir l'onglet **SQL** de phpMyAdmin, de coller la requête ci-dessous puis de cliquer sur **Exécuter**. Après chaque action dans l'application, appuyer sur **F5** (ou cliquer à nouveau sur **Exécuter**) : la nouvelle ligne apparaît en haut.
+
+```sql
+SELECT * FROM ventes ORDER BY id DESC LIMIT 10;
+```
+
+Remplacer `ventes` par le nom de la table à observer. Autre méthode, sans SQL : cliquer sur le nom de la table, puis sur l'en-tête de la colonne **id** pour trier du plus récent au plus ancien.
+
+> [!TIP]
+> Requête « tableau de bord » qui montre l'essentiel en une seule fois (onglet SQL, puis **Exécuter** ; les résultats s'affichent les uns sous les autres) :
+> ```sql
+> SELECT id, date, acheteur, qualite, quantite_l, prix_par_l, statut FROM ventes ORDER BY id DESC LIMIT 5;
+> SELECT id, nom, region, latitude, longitude FROM parcelles ORDER BY id DESC LIMIT 5;
+> SELECT id, date, type, note, faite FROM taches ORDER BY id DESC LIMIT 5;
+> SELECT id, date, parcelle_id, quantite_kg FROM recoltes ORDER BY id DESC LIMIT 5;
+> ```
+
+### 4. Scénario de démonstration
+
+Faire chaque action dans l'application (à gauche), puis actualiser phpMyAdmin (à droite) et constater le changement.
+
+| # | Action dans l'application | Table | Changement visible dans phpMyAdmin |
+|:-:|---|---|---|
+| 1 | **Ventes** → remplir le formulaire *Nouvelle vente* (acheteur, qualité, quantité, prix) → **Valider la vente** | `ventes` | Une nouvelle ligne apparaît, `statut` = `En attente` |
+| 2 | **Ventes** → dans l'historique, cliquer sur **Marquer livrée** pour cette vente | `ventes` | La même ligne passe à `statut` = `Livrée` |
+| 3 | Cliquer ensuite sur **Marquer payée** | `ventes` | `statut` = `Payée` |
+| 4 | **Marché et prix** → carte → *Placer une parcelle* : choisir « Parcelle Nord » puis cliquer sur la carte | `parcelles` | `latitude` et `longitude` passent de `NULL` aux coordonnées du clic |
+| 5 | Sur la carte, cliquer sur la parcelle puis **Retirer de la carte** | `parcelles` | `latitude` et `longitude` repassent à `NULL` |
+| 6 | **Verger** → **Ajouter une parcelle** (par exemple dans le gouvernorat de Béja) | `parcelles` | Nouvelle ligne avec `region` = `Béja` |
+| 7 | **Récoltes** → *Nouvelle récolte* → **Enregistrer la récolte** | `recoltes` | Nouvelle ligne, `parcelle_id` = identifiant de la parcelle choisie |
+| 8 | **Production d'huile** → *Nouveau pressage* → **Enregistrer le pressage** | `pressages` | Nouvelle ligne avec `olives_kg`, `huile_l` et `qualite` |
+| 9 | **Calendrier** → **Ajouter une tâche**, puis cocher sa case | `taches` | Nouvelle ligne, puis `faite` passe de `0` à `1` |
+| 10 | **Profil** → modifier le téléphone ou la région → enregistrer | `users` | La ligne du compte `demo@zitounbank.tn` est mise à jour |
+| 11 | **Verger** → supprimer la parcelle créée à l'étape 6 | `parcelles` | La ligne disparaît ; dans `recoltes` et `taches`, ses références passent à `NULL` (clé étrangère `ON DELETE SET NULL`) |
+
+### 5. Points à montrer en complément
+
+- **Sécurité des mots de passe** : dans `users`, la colonne `password_hash` contient une empreinte bcrypt (`$2a$10$…`), jamais le mot de passe en clair.
+- **Règles métier appliquées par le serveur** : essayer de vendre plus d'huile que le stock disponible. L'application affiche « Stock insuffisant » et **aucune ligne n'est ajoutée** dans `ventes`.
+- **Isolation des comptes** : créer un second compte via **Créer un compte**. Une nouvelle ligne apparaît dans `users`, et ses futures données portent un autre `user_id` : chaque agriculteur ne voit que ses propres lignes.
+- **Structure de la base** : onglet **Concepteur** de phpMyAdmin (dans la base `zitoun_bank`) pour afficher le schéma relationnel et les clés étrangères.
+
+### En cas de problème
+
+| Symptôme | Solution |
+|---|---|
+| phpMyAdmin ne s'ouvre pas | Apache n'est pas démarré dans XAMPP |
+| `zitoun_bank` absente de phpMyAdmin | Importer `database/schema.sql` (onglet **Importer**) |
+| La nouvelle ligne n'apparaît pas | Actualiser phpMyAdmin (**F5**) ; vérifier que l'action a affiché une notification de succès dans l'application |
+| « Le serveur ne répond pas » dans l'application | L'API n'est pas lancée (`npm run dev` dans `backend/`) |
+| Colonne `latitude` absente de `parcelles` | Réimporter `database/schema.sql` : la mise à jour ajoute la colonne sans perte de données |
+
+Pour revenir à l'état de départ après la démonstration : `npm run seed` dans `backend/`.
 
 ---
 
